@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interview Schedule — Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  :root {
+    --brand: #9c27b0;
+    --brand-700: #7b1fa2;
+    --brand-50: #f3e5f5;
+    --brand-100: #e1bee7;
+    --brand-danger: #d32f2f;
+    --text: #3c4858;
+    --muted: #999;
+    --border: #e8e8e8;
+    --bg: #f4f4f6;
+    --card: #fff;
+    --shadow: 0 1px 3px 0 rgba(0,0,0,.08);
+    --green: #2e7d32;
+    --green-bg: #e8f5e9;
+    --orange: #e65100;
+    --orange-bg: #fff3e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Roboto', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  /* sidebar */
+  .sidebar { background: linear-gradient(rgba(20,22,30,.72), rgba(20,22,30,.92)), linear-gradient(160deg, #2a2e3a 0%, #1a1c24 60%, #0f1018 100%); color: rgba(255,255,255,.85); }
+  .brand { padding: 18px 20px; font-size: 16px; font-weight: 500; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 10px; }
+  .brand .logo { width: 28px; height: 28px; background: #fff; color: #1c1c2c; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .nav { padding: 10px 0; }
+  .nav a { display: flex; align-items: center; gap: 12px; padding: 11px 18px; color: rgba(255,255,255,.85); text-decoration: none; font-size: 14px; cursor: pointer; }
+  .nav a:hover { background: rgba(255,255,255,.04); }
+  .nav a .material-icons { font-size: 18px; }
+  .nav a .chev { margin-left: auto; font-size: 16px; opacity: .6; }
+  .nav a.parent-open { background: rgba(255,255,255,.04); }
+  .nav a.active { background: #ff9800; color: #fff; }
+  .nav .sub a { padding-left: 50px; font-size: 13.5px; color: rgba(255,255,255,.85); }
+  .nav .sub a.active { background: #ff9800; color: #fff; }
+
+  /* topbar */
+  .topbar { background: var(--bg); padding: 14px 22px 14px 16px; display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--border); min-height: 70px; position: relative; }
+  .menu-toggle { width: 38px; height: 38px; border-radius: 50%; background: #fff; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08); flex: 0 0 38px; }
+  .menu-toggle .material-icons { font-size: 20px; color: var(--muted); }
+  .topbar-title { font-size: 22px; font-weight: 400; margin: 0; color: var(--text); margin-right: 12px; white-space: nowrap; }
+  .tb-fields { display: flex; gap: 14px; align-items: center; }
+  .tb-field { min-width: 150px; position: relative; }
+  .tb-field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .tb-field .v { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); border-bottom: 1px solid var(--border); padding: 4px 0 5px 0; cursor: pointer; }
+  .tb-field .v .arrow { margin-left: auto; color: var(--muted); font-size: 18px; }
+  .tb-field.outlined { border: 1px solid var(--border); border-radius: 4px; padding: 4px 12px 6px 12px; background: #fff; min-width: 130px; }
+  .tb-field.outlined label { background: var(--bg); padding: 0 4px; margin-left: -4px; margin-bottom: 0; transform: translateY(-12px); display: inline-block; position: relative; }
+  .tb-field.outlined .v { border-bottom: none; padding: 0; margin-top: -8px; }
+  .tb-field.outlined .v .lead { font-size: 18px; color: var(--text); }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 18px; color: var(--text); }
+  .topbar-actions .ic { font-size: 22px; cursor: pointer; color: var(--text); position: relative; }
+  .topbar-actions .ic .ind { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-danger); border: 1.5px solid var(--bg); }
+  .topbar-actions .labeled { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11.5px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; color: var(--text); }
+  .topbar-actions .labeled .material-icons { font-size: 22px; }
+  .topbar-actions .labeled .help-ic { color: var(--brand); }
+  .campus-dot { width: 6px; height: 6px; border-radius: 50%; background: #b3b3b3; margin-left: 4px; flex: 0 0 6px; }
+  .av-circle { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-100); color: var(--brand-700); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; border: 2px solid var(--brand); cursor: pointer; }
+  .av-dropdown { position: absolute; top: 70px; right: 16px; background: #fff; border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.18); min-width: 220px; border: 1px solid var(--border); z-index: 50; display: none; }
+  .av-dropdown.open { display: block; }
+  .av-dropdown .item { padding: 10px 16px; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .av-dropdown .item:hover { background: #fafafa; }
+  .av-dropdown .item .material-icons { font-size: 16px; color: var(--muted); }
+  .av-dropdown .you { padding: 10px 16px; border-bottom: 1px solid #f3f3f3; font-size: 12px; color: var(--muted); }
+  .av-dropdown .you strong { color: var(--text); display: block; font-size: 13px; }
+  .av-dropdown .sep { border-top: 1px solid #f3f3f3; margin: 4px 0; }
+
+  /* content */
+  .content { padding: 20px; }
+  .h1-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .h1 { font-size: 18px; font-weight: 500; margin: 0; }
+  .h1-sub { color: var(--muted); margin: 0 0 14px 0; font-size: 12.5px; }
+  .back-link { display: inline-flex; align-items: center; gap: 4px; color: var(--brand); text-decoration: none; font-size: 12.5px; cursor: pointer; margin-bottom: 8px; }
+  .back-link:hover { text-decoration: underline; }
+  .back-link .material-icons { font-size: 16px; }
+
+  /* SCREEN states */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn .15s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+  /* card */
+  .card { background: var(--card); border-radius: 5px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .card-head { padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; }
+  .card-body { padding: 14px 16px; }
+
+  /* buttons */
+  .btn { border: none; background: transparent; font-family: inherit; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; padding: 9px 18px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn .material-icons { font-size: 18px; }
+  .btn-flat { color: var(--text); border: 1px solid #cfcfcf; background: #fff; }
+  .btn-flat:hover { background: #fafafa; border-color: #b8b8b8; }
+  .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 2px 4px rgba(156,39,176,.25); }
+  .btn-primary:hover { background: var(--brand-700); }
+  .btn-primary[disabled], .btn-primary:disabled { background: #d8d8d8; color: #fff; box-shadow: none; cursor: not-allowed; }
+  .btn-primary[disabled]:hover, .btn-primary:disabled:hover { background: #d8d8d8; }
+  .btn-flat[disabled], .btn-flat:disabled { color: #b0b0b0; border-color: #ececec; background: #fafafa; cursor: not-allowed; }
+  .btn-flat[disabled]:hover, .btn-flat:disabled:hover { background: #fafafa; border-color: #ececec; }
+  .btn-cyan { background: #29b6c8; color: #fff; box-shadow: 0 1px 2px rgba(41,182,200,.2); }
+  .btn-cyan:hover { background: #1ea4b6; }
+  .btn-success { background: #4caf50; color: #fff; box-shadow: 0 2px 4px rgba(76,175,80,.25); }
+  .btn-success:hover { background: #43a047; }
+  .btn-success[disabled], .btn-success:disabled { background: #d8d8d8; color: #fff; box-shadow: none; cursor: not-allowed; }
+  /* Material-style input used in the OTP step */
+  .mat-field { display: block; margin: 14px 0 8px; position: relative; }
+  .mat-field label { display: block; font-size: 12px; color: #757575; margin-bottom: 4px; }
+  .mat-field input { width: 100%; border: none; border-bottom: 1px solid #d0d0d0; padding: 6px 0; font-size: 14px; font-family: inherit; outline: none; background: transparent; }
+  .mat-field input:focus { border-bottom: 2px solid #4caf50; padding-bottom: 5px; }
+  .mat-field input[readonly] { color: #555; }
+  .mat-field.code input { font-size: 22px; letter-spacing: 8px; text-align: center; padding: 8px 0; }
+  .otp-instruction { font-size: 14px; color: var(--text); margin: 4px 0 0 0; }
+  .otp-sub-instruction { font-size: 12.5px; color: var(--muted); margin: 4px 0 12px 0; }
+  .otp-actions { text-align: center; margin-top: 18px; }
+  .otp-secondary-actions { display: flex; justify-content: center; gap: 18px; margin-top: 14px; font-size: 13px; }
+  .otp-secondary-actions a { color: var(--brand); cursor: pointer; }
+  .otp-secondary-actions a:hover { text-decoration: underline; }
+  .otp-secondary-actions a[disabled] { color: var(--muted); pointer-events: none; }
+  .btn-danger-solid { background: #f25c4f; color: #fff; box-shadow: 0 1px 2px rgba(242,92,79,.2); }
+  .btn-danger-solid:hover { background: #d94c41; }
+  .students-filters { padding: 14px 16px; }
+  .filter-grid { display: grid; grid-template-columns: repeat(7, 1fr) auto; gap: 14px; align-items: end; }
+  .filter-field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .filter-input { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); padding: 4px 0; font-size: 13px; min-height: 24px; cursor: pointer; }
+  .filter-input .material-icons { color: var(--muted); margin-left: auto; font-size: 18px; }
+  .filter-refresh { background: #ff9800; border: none; border-radius: 4px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; }
+  .filter-refresh .material-icons { font-size: 20px; }
+  .students-actions { padding: 16px 0; }
+  .action-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .students-selected-action { display: none; }
+  .students-actions.has-selection .students-selected-action { display: inline-flex; }
+  .students-meta { display: flex; gap: 10px; align-items: center; padding: 8px 16px; }
+  .btn-link { color: var(--brand); padding: 4px 8px; }
+  .btn-link:hover { background: var(--brand-50); }
+  .appointment-link { color: var(--brand); font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 4px; transition: background .12s; }
+  .appointment-link:hover { background: var(--brand-50); }
+  .appointment-link .material-icons { font-size: 16px; }
+  /* Icon-only circular action used in row Actions cells */
+  .row-action { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; cursor: pointer; border-radius: 50%; color: var(--muted); background: transparent; border: 0; padding: 0; transition: background .12s, color .12s; user-select: none; outline: none; -webkit-appearance: none; appearance: none; text-decoration: none; }
+  .row-action:hover { background: rgba(0,0,0,0.06); color: var(--brand); }
+  .row-action:active { background: rgba(0,0,0,0.1); }
+  .row-action .material-icons { font-size: 18px; }
+  .row-action.danger:hover { background: #ffebee; color: var(--brand-danger); }
+  .row-actions { display: inline-flex; gap: 2px; align-items: center; justify-content: flex-end; }
+  .btn-danger { color: #d32f2f; }
+  .btn-danger:hover { background: #ffebee; }
+
+  /* toolbar */
+  .toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .filter-chip { padding: 4px 10px; border-radius: 12px; border: 1px solid var(--border); font-size: 12px; cursor: pointer; }
+  .filter-chip.on { background: var(--brand-50); color: var(--brand-700); border-color: var(--brand-100); }
+  .row-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+  .row-count { font-size: 13px; color: var(--text); }
+  .row-search { display: flex; align-items: center; gap: 6px; min-width: 200px; }
+  .row-search input { flex: 1; border: none; border-bottom: 1px solid var(--border); background: transparent; padding: 5px 0; font-size: 13px; font-family: inherit; outline: none; color: var(--text); }
+  .row-search input:focus { border-bottom: 1.5px solid var(--brand); }
+
+  /* tables (data lists) — dark header */
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: #555; color: #fff; padding: 13px 16px; text-align: left; font-size: 13px; font-weight: 400; }
+  tbody td { padding: 14px 16px; border-bottom: 1px solid #f3f3f3; font-size: 13px; vertical-align: middle; color: var(--text); }
+  tbody tr { cursor: pointer; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafafa; }
+  td .name { font-weight: 500; color: var(--text); }
+  td .sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+  .act-icon { font-size: 18px; cursor: pointer; }
+  .act-icon.link { color: var(--brand); }
+  .act-icon.edit { color: var(--green); }
+  .act-icon.muted { color: var(--muted); }
+  .act-icon:hover { opacity: .75; }
+
+  /* status pill */
+  .pill { display: inline-block; font-size: 10.5px; padding: 2px 8px; border-radius: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+  .pill.open { background: var(--green-bg); color: var(--green); }
+  .pill.draft { background: #f5f5f5; color: var(--muted); }
+  .pill.completed { background: #ede7f6; color: var(--brand-700); }
+  .pill.full { background: #fff4e5; color: #b26a00; }
+
+  /* progress mini bar */
+  .progress { width: 90px; height: 4px; background: #f0f0f0; border-radius: 2px; overflow: hidden; margin-top: 4px; }
+  .progress > div { height: 100%; background: var(--brand); }
+
+  /* avatar stack */
+  .avs { display: inline-flex; align-items: center; }
+  .av { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-100); color: var(--brand-700); display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 500; border: 1.5px solid #fff; margin-left: -4px; }
+  .av:first-child { margin-left: 0; }
+  .av-extra { background: #f5f5f5; color: var(--muted); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: #fff; border-radius: 5px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .stat .num { font-size: 22px; font-weight: 400; color: var(--text); line-height: 1.2; }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+  .stat .delta { font-size: 11px; color: var(--green); margin-top: 2px; }
+
+  /* tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 16px; }
+  .tab { padding: 10px 14px; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .tab .badge { display: inline-block; background: #f0f0f0; color: var(--muted); border-radius: 8px; padding: 1px 6px; font-size: 10px; margin-left: 4px; font-weight: 500; }
+  .tab.active .badge { background: var(--brand-50); color: var(--brand-700); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* calendar grid */
+  .grid-controls { padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .grid-controls .week { font-size: 13px; font-weight: 500; }
+  .grid-controls .step { color: var(--muted); cursor: pointer; padding: 2px; }
+  .grid-controls .step:hover { color: var(--text); }
+  .gtable { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+  .gtable tbody tr { cursor: default; }
+  .gtable th, .gtable td { padding: 4px; text-align: center; border-bottom: 1px solid #f1f1f1; vertical-align: middle; }
+  .gtable th { background: #fafafa; color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: 10px; letter-spacing: .4px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  .gtable th.today { color: var(--brand); }
+  .gtable th .day { font-size: 16px; color: var(--text); margin-top: 2px; font-weight: 500; }
+  .gtable th.inactive { background: #f6f6f6; color: #c8c8c8; }
+  .gtable th.inactive .day { color: #c8c8c8; }
+  .gtable td.t { text-align: right; color: var(--muted); width: 72px; font-weight: 500; padding-right: 12px; font-size: 11.5px; }
+  .gtable td.cell { position: relative; height: 38px; padding: 3px; }
+  .gtable td.cell.bookable { cursor: pointer; }
+  .gtable td.cell.inactive { background: repeating-linear-gradient(45deg, #fafafa, #fafafa 6px, #f4f4f4 6px, #f4f4f4 12px); }
+  .gtable td.cell.empty .slot-pill { color: #cfcfcf; font-size: 14px; }
+  .gtable td.cell.bookable:hover .slot-pill.empty { background: var(--brand-50); border-color: var(--brand-100); color: var(--brand-700); }
+  .slot-pill { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 30px; border-radius: 4px; font-size: 11.5px; padding: 2px 6px; line-height: 1.15; transition: all .12s; }
+  .slot-pill.empty { border: 1px dashed #e0e0e0; color: #c8c8c8; }
+  .slot-pill.booked { background: var(--brand); color: #fff; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(156,39,176,.2); }
+  .slot-pill.booked:hover { background: var(--brand-700); }
+  .slot-pill.partial { background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-100); cursor: pointer; font-weight: 500; }
+  .slot-pill .more { opacity: .8; font-size: 10px; margin-left: 4px; }
+  .slot-pill .count { font-weight: 600; }
+  .slot-pill .total { opacity: .65; font-size: 10.5px; margin-left: 3px; font-weight: 400; }
+  .slot-pill.busy { background: repeating-linear-gradient(45deg, #fafafa, #fafafa 4px, #efefef 4px, #efefef 8px); color: #999; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; cursor: not-allowed; }
+  .slot-pill.orphaned { background: #fff4e5; color: #b26a00; border: 1px solid #ffcc80; cursor: pointer; font-weight: 500; }
+  .slot-pill.orphaned:hover { background: #ffe0b2; }
+  .gtable td.cell.inactive.bookable { cursor: pointer; }
+  .dots { display: inline-flex; gap: 4px; }
+  .d { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .d.free { background: #fff; border: 1.5px solid #bdbdbd; }
+  .d.booked { background: var(--brand); border: none; }
+  .d.busy { background: #ef5350; border: none; position: relative; }
+  .d.busy::after {
+    content: '';
+    position: absolute;
+    width: 6px; height: 1.5px;
+    background: #fff;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); padding: 10px 16px; border-top: 1px solid var(--border); }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* booking popover */
+  .pop-card {
+    position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
+    background: #fff; border-radius: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    padding: 12px 14px; min-width: 230px; text-align: left;
+    border: 1px solid var(--border); z-index: 10;
+    display: none;
+  }
+  .pop-card.open { display: block; }
+  .pop-card::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%) rotate(45deg); width: 10px; height: 10px; background: #fff; border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
+  .pop-title { font-weight: 500; font-size: 13px; margin-bottom: 4px; }
+  .pop-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .pop-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #f3f3f3; font-size: 12px; }
+  .pop-actions { display: flex; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f3f3f3; }
+
+  /* modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(28,28,44,.55);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    animation: fadeIn .2s ease-out;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 6px; width: 460px; max-width: 92%; box-shadow: 0 24px 48px rgba(0,0,0,.3); overflow: hidden; }
+  .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-head .title { font-weight: 500; font-size: 15px; }
+  .modal-head .x { color: var(--muted); cursor: pointer; }
+  .modal-body { padding: 14px 18px; }
+  .modal-foot { padding: 12px 18px; background: #fafafa; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 6px; }
+
+  /* reassign modal */
+  .slot-info { background: var(--brand-50); border-radius: 4px; padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px; }
+  .slot-info .when { font-weight: 500; color: var(--brand-700); }
+  .slot-info .who { color: var(--text); margin-top: 2px; }
+  .slot-info .strike { color: var(--muted); text-decoration: line-through; margin-right: 4px; }
+  .section-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 12px 0 6px 0; }
+  .candidate { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 6px; cursor: pointer; background: #fff; }
+  .candidate:hover:not(.disabled) { border-color: var(--brand-100); background: var(--brand-50); }
+  .candidate.selected { border-color: var(--brand); background: var(--brand-50); }
+  .candidate.disabled { opacity: .55; cursor: not-allowed; background: #fafafa; }
+  .candidate .radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 16px; }
+  .candidate.selected .radio { border-color: var(--brand); }
+  .candidate.selected .radio::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .candidate .av { margin-left: 0; flex: 0 0 28px; width: 28px; height: 28px; }
+  .candidate .name { font-weight: 500; font-size: 13px; }
+  .candidate .reason { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .candidate .reason.warn { color: var(--orange); }
+  .candidate .reason.ok { color: var(--green); }
+  .reason-input { width: 100%; border: none; border-bottom: 1px solid var(--border); background: transparent; padding: 6px 0; font-size: 13px; font-family: inherit; color: var(--text); outline: none; }
+  .reason-input:focus { border-bottom: 1.5px solid var(--brand); }
+
+  /* form */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .field { margin-bottom: 10px; }
+  .field { position: relative; }
+  .field label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; letter-spacing: .1px; }
+  .field input, .field select { width: 100%; border: none; border-bottom: 1px solid #d0d0d0; background: transparent; padding: 4px 0 6px 0; font-size: 14.5px; font-family: inherit; color: var(--text); outline: none; appearance: none; -webkit-appearance: none; }
+  .field select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><path d='M7 10l5 5 5-5z'/></svg>"); background-repeat: no-repeat; background-position: right 0 center; padding-right: 22px; }
+  .field input:focus, .field select:focus { border-bottom: 2px solid var(--brand); padding-bottom: 5px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .chip { padding: 7px 18px; border-radius: 999px; border: 1px solid #d8d8d8; font-size: 12.5px; font-weight: 500; cursor: pointer; user-select: none; background: #fff; color: var(--text); min-width: 56px; text-align: center; }
+  .chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .chip.off:hover { border-color: #b0b0b0; }
+  .chip.off { color: var(--muted); }
+  .staff-row { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 4px; font-size: 12.5px; cursor: pointer; }
+  .staff-row:hover { background: #fafafa; }
+  .ck { width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 14px; }
+  .ck.on { background: var(--brand); border-color: var(--brand); }
+  .ck.on::after { content: ''; width: 3px; height: 6px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-1px,-1px); }
+  .av-sm { width: 24px; height: 24px; border-radius: 50%; background: var(--brand-100); color: var(--brand-700); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex: 0 0 24px; }
+  .tag { font-size: 10px; padding: 1px 6px; border-radius: 8px; }
+  .tag.ok { background: #e8f5e9; color: #2e7d32; }
+  .tag.warn { background: #fff3e0; color: #e65100; }
+  .note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--border); background: #fafafa; }
+
+  /* settings rows */
+  .lock-banner { background: #fff8e1; border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; font-size: 12.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .lock-banner .material-icons { color: var(--orange); font-size: 18px; }
+  .info-banner { background: #e3f2fd; border-left: 3px solid #1976d2; padding: 10px 14px; border-radius: 4px; font-size: 12.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .info-banner .material-icons { color: #1976d2; font-size: 18px; }
+  .info-banner.warn { background: #fff4e5; border-left-color: #b26a00; }
+  .info-banner.warn .material-icons { color: #b26a00; }
+  .setting-row { display: grid; grid-template-columns: 160px 1fr auto; gap: 16px; padding: 12px 0; border-bottom: 1px solid #f3f3f3; align-items: center; font-size: 13px; }
+  .setting-row .label { color: var(--muted); font-size: 12.5px; }
+  .setting-row .value input { border: none; border-bottom: 1px solid var(--border); background: transparent; padding: 4px 0; font-family: inherit; font-size: 13px; color: var(--text); outline: none; max-width: 280px; }
+  .setting-row.locked .value { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .setting-row.locked .value .material-icons { font-size: 14px; color: var(--muted); }
+  .setting-row .help { font-size: 11.5px; color: var(--muted); }
+  /* Per-day override rows */
+  .day-override { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px dashed #f0f0f0; font-size: 13px; }
+  .day-override:last-child { border-bottom: 0; }
+  .day-override .day-name { width: 56px; color: var(--text); font-weight: 500; }
+  .day-override .day-summary { color: var(--muted); font-size: 12.5px; flex: 1; }
+  .day-override .day-summary.is-override { color: var(--brand); font-weight: 500; }
+  .day-override input[type="time"] { border: none; border-bottom: 1px solid var(--border); background: transparent; padding: 4px 0; font-family: inherit; font-size: 13px; color: var(--text); outline: none; width: 96px; }
+  .day-override .link-action { color: var(--brand); font-size: 12px; cursor: pointer; padding: 2px 6px; border-radius: 4px; user-select: none; }
+  .day-override .link-action:hover { background: var(--brand-50); }
+  .day-override .link-action.muted { color: var(--muted); }
+  .day-override .link-action.muted:hover { background: #f5f5f5; }
+  .day-override.disabled { opacity: 0.45; pointer-events: none; }
+  .danger-title { color: var(--brand-danger); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+
+  /* toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(60px); background: #2e7d32; color: #fff; padding: 12px 20px; border-radius: 4px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: inline-flex; align-items: center; gap: 8px; opacity: 0; transition: opacity .2s, transform .25s; z-index: 200; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast .material-icons { font-size: 18px; }
+
+  /* status tag (bookings/contacts) */
+  .stat-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; }
+  .stat-tag .dot-mini { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .stat-tag.confirmed .dot-mini { background: var(--green); }
+  .stat-tag.confirmed { color: var(--green); }
+  .stat-tag.reassigned .dot-mini { background: var(--orange); }
+  .stat-tag.reassigned { color: var(--orange); }
+  .stat-tag.cancelled .dot-mini { background: var(--muted); }
+  .stat-tag.cancelled { color: var(--muted); text-decoration: line-through; }
+  .stat-tag.invited .dot-mini { background: var(--muted); }
+  .stat-tag.invited { color: var(--muted); }
+  .stat-tag.booked .dot-mini { background: var(--brand); }
+  .stat-tag.booked { color: var(--brand-700); }
+
+  .ck-mini { width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+
+  /* helper */
+  .hint-banner { padding: 12px 14px; background: var(--brand-50); border-left: 3px solid var(--brand); border-radius: 0 4px 4px 0; font-size: 12.5px; color: var(--brand-700); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .hint-banner .material-icons { font-size: 18px; }
+
+  /* Create Schedule layout */
+  .create-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .create-grid { grid-template-columns: 1fr; } }
+  .section-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .section-head .icon-wrap { width: 38px; height: 38px; border-radius: 5px; background: var(--brand); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 38px; }
+  .section-head .icon-wrap .material-icons { font-size: 22px; color: #fff; }
+  .section-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .section-desc { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .section-body { padding: 16px; }
+
+  /* Summary card */
+  .summary-card .card-head { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-700) 100%); color: #fff; border-bottom: none; padding: 14px 16px; }
+  .summary-card .card-head .pill { background: rgba(255,255,255,.2); color: #fff; }
+  .summary-card .summary-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; font-size: 12.5px; border-bottom: 1px solid #f3f3f3; }
+  .summary-card .summary-row:last-child { border-bottom: none; }
+  .summary-card .summary-row .lbl { color: var(--muted); font-size: 11.5px; }
+  .summary-card .summary-row .val { font-weight: 500; color: var(--text); text-align: right; }
+  .summary-card .summary-row.big { padding: 10px 0; font-size: 13px; }
+  .summary-card .summary-row.big .val { font-size: 18px; font-weight: 400; color: var(--brand-700); }
+  .summary-card .divider { border-top: 1px dashed var(--border); margin: 4px 0; }
+  .summary-warn { background: #fff8e1; border-left: 3px solid var(--orange); padding: 8px 10px; border-radius: 0 3px 3px 0; font-size: 11.5px; color: var(--text); margin-top: 10px; line-height: 1.5; }
+  .summary-warn strong { color: var(--orange); }
+
+  /* full form actions row */
+  .form-actions-row { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 0 8px 0; border-top: 1px solid var(--border); margin-top: 4px; }
+
+  /* Compact full-width Create page */
+  #screen-create .create-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  #screen-create .create-layout .full { grid-column: 1 / -1; }
+  @media (max-width: 1100px) { #screen-create .create-layout { grid-template-columns: 1fr; } }
+  #screen-create .section-head { padding: 14px 18px; gap: 14px; }
+  #screen-create .section-title { font-size: 13px; }
+  #screen-create .section-desc { font-size: 11px; line-height: 1.35; }
+  #screen-create .section-body { padding: 12px 14px; }
+  #screen-create .field { margin-bottom: 6px; }
+  #screen-create .field label { font-size: 10.5px; }
+  #screen-create .grid2, #screen-create .grid3 { gap: 10px; }
+  #screen-create .card { margin-bottom: 10px; }
+  #screen-create .staff-row { padding: 5px 4px; font-size: 12px; }
+  #screen-create .note { margin-top: 4px; font-size: 11px; }
+  #screen-create .h1-row { margin-bottom: 2px; }
+  #screen-create .h1-sub { margin-bottom: 10px; font-size: 12px; }
+
+  /* Empty states — minimal "No data available in table" pattern (matches ET) */
+  .empty-state { display: none; padding: 24px 16px; text-align: center; color: var(--text); background: #fff; font-size: 14px; }
+  /* Pagination footer (visual only) */
+  .pager { display: flex; align-items: center; justify-content: flex-end; gap: 24px; padding: 8px 16px; color: var(--muted); font-size: 12.5px; border-top: 1px solid #f0f0f0; }
+  .pager .pager-ipp { display: inline-flex; align-items: center; gap: 8px; }
+  .pager .pager-ipp .ipp-value { display: inline-flex; align-items: center; gap: 4px; color: var(--text); border-bottom: 1px solid var(--border); padding: 2px 4px; cursor: default; }
+  .pager .pager-ipp .ipp-value .material-icons { font-size: 16px; }
+  .pager .pager-range { color: var(--text); }
+  .pager .pager-arrows { display: inline-flex; gap: 4px; }
+  .pager .pager-arrows .material-icons { color: #c0c0c0; cursor: default; padding: 4px; font-size: 20px; }
+
+  /* parent booking screen */
+  .parent-screen { display: none; min-height: 100vh; background: linear-gradient(180deg, #f6f3fb 0%, #fafafa 80%); padding: 40px 16px 80px; }
+  .parent-screen.active { display: block; }
+  .parent-card { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 24px rgba(0,0,0,.08); overflow: hidden; }
+  .parent-head { padding: 26px 30px 22px; border-bottom: 1px solid var(--border); }
+  .parent-head .school { font-size: 11px; color: var(--brand-700); text-transform: uppercase; letter-spacing: 1.4px; font-weight: 500; }
+  .parent-head h1 { margin: 6px 0 6px 0; font-size: 24px; font-weight: 500; color: var(--text); }
+  .parent-head .meta { color: var(--muted); font-size: 13px; }
+  .parent-body { padding: 24px 30px 30px; }
+  .parent-step { margin-bottom: 26px; }
+  .parent-step:last-child { margin-bottom: 0; }
+  .parent-step h3 { margin: 0 0 12px 0; font-size: 14px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .parent-step h3 .step-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 11px; font-weight: 600; }
+  /* parent week-grid time picker */
+  .week-picker { padding: 0 4px; }
+  .week-picker-header { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 12px; }
+  .week-month-label { font-size: 16px; font-weight: 500; color: var(--text); }
+  .week-picker-tz { font-size: 12px; color: var(--muted); }
+  .week-picker-grid { display: grid; grid-template-columns: 28px repeat(7, 1fr) 28px; gap: 8px 6px; align-items: start; }
+  .week-nav-btn { background: none; border: none; cursor: pointer; padding: 6px 0; border-radius: 50%; color: var(--text); align-self: center; display: inline-flex; align-items: center; justify-content: center; }
+  .week-nav-btn:hover:not(:disabled) { background: var(--brand-50); color: var(--brand-700); }
+  .week-nav-btn:disabled { opacity: .25; cursor: not-allowed; }
+  .week-day-head { text-align: center; padding: 4px 0 8px; }
+  .week-day-head .dow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .week-day-head .day { font-size: 18px; color: var(--text); margin-top: 2px; font-weight: 400; }
+  .week-day-head.today .day { color: var(--brand); font-weight: 600; }
+  .week-day-col { display: flex; flex-direction: column; gap: 6px; }
+  .week-slot-btn { padding: 8px 4px; border: 1px solid #d8d8d8; border-radius: 999px; background: #fff; cursor: pointer; font-size: 12px; font-family: inherit; color: var(--brand); transition: all .12s; text-align: center; }
+  .week-slot-btn:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-50); }
+  .week-slot-btn.selected { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .week-slot-btn:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+  .week-slot-empty { padding: 8px 4px; text-align: center; color: #c8c8c8; font-size: 14px; }
+
+  /* parent month-grid date picker (legacy, kept for any other use) */
+  .parent-month-nav { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px; }
+  .parent-month-nav .month-title { font-weight: 500; font-size: 15px; color: var(--text); }
+  .parent-month-nav button { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--text); }
+  .parent-month-nav button:hover:not(:disabled) { background: var(--brand-50); color: var(--brand-700); }
+  .parent-month-nav button:disabled { opacity: .25; cursor: not-allowed; }
+  .month-dow-row { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 6px; }
+  .month-dow-row .dow { text-align: center; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 4px 0; font-weight: 500; }
+  .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .month-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 13.5px; user-select: none; color: var(--text); }
+  .month-cell.out-of-month { color: transparent; pointer-events: none; }
+  .month-cell.unavailable { color: #d0d0d0; cursor: default; }
+  .month-cell.bookable { cursor: pointer; }
+  .month-cell.bookable:hover { background: var(--brand-50); color: var(--brand-700); }
+  .month-cell.today { font-weight: 700; color: var(--brand); }
+  .month-cell.selected { background: var(--brand); color: #fff; font-weight: 500; }
+  .month-cell.selected.today { color: #fff; }
+  .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+  .slot-btn { padding: 10px; border: 1px solid #d8d8d8; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); transition: all .12s; }
+  .slot-btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand-700); }
+  .slot-btn.selected { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .slot-btn:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+  .parent-confirm { background: var(--green-bg); border-left: 3px solid var(--green); padding: 16px 18px; border-radius: 4px; }
+  .parent-confirm h3 { margin: 0 0 8px 0; color: var(--green); font-size: 16px; }
+  .parent-back-link { display: block; max-width: 720px; margin: 0 auto 14px; color: var(--brand); text-decoration: none; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">ET</span>
+      EnquiryTracker
+    </div>
+    <nav class="nav">
+      <a><span class="material-icons">dashboard</span> Dashboard</a>
+      <a class="parent-open"><span class="material-icons">person</span> Inquiries <span class="material-icons chev">expand_less</span></a>
+      <div class="sub">
+        <a id="nav-students" onclick="goTo('students')"><span class="material-icons">groups</span> Students List</a>
+        <a><span class="material-icons">contacts</span> Contacts List</a>
+      </div>
+      <a><span class="material-icons">check_box</span> Tasks</a>
+      <a class="parent-open"><span class="material-icons">event</span> Events <span class="material-icons chev">expand_less</span></a>
+      <div class="sub">
+        <a><span class="material-icons">event_note</span> Events List</a>
+        <a id="nav-appointments" onclick="goTo('appointments')"><span class="material-icons">view_list</span> Appointments List</a>
+        <a id="nav-schedules" class="active" onclick="goTo('list')"><span class="material-icons">date_range</span> Interviews</a>
+      </div>
+      <a><span class="material-icons">badge</span> Form Entries <span class="material-icons chev">expand_more</span></a>
+      <a><span class="material-icons">bar_chart</span> Analytics <span class="material-icons chev">expand_more</span></a>
+      <a><span class="material-icons">settings</span> Admin <span class="material-icons chev">expand_more</span></a>
+      <a><span class="material-icons">settings</span> System Admin <span class="material-icons chev">expand_more</span></a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <button class="menu-toggle"><span class="material-icons">more_vert</span></button>
+      <h1 class="topbar-title" id="pageTitle">Interviews</h1>
+
+      <div class="tb-fields">
+        <div class="tb-field outlined">
+          <label>View Mode</label>
+          <div class="v">
+            <span class="material-icons lead">account_balance</span>
+            School
+            <span class="material-icons arrow">arrow_drop_down</span>
+          </div>
+        </div>
+        <div class="tb-field">
+          <label>Selected School</label>
+          <div class="v">Test School Inkubasia TSI <span class="material-icons arrow">arrow_drop_down</span></div>
+        </div>
+        <div class="tb-field">
+          <label>Selected Campus</label>
+          <div class="v">Main Campus <span class="material-icons arrow">arrow_drop_down</span></div>
+        </div>
+        <span class="campus-dot"></span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="material-icons ic">assignment</span>
+        <span class="material-icons ic">contact_phone</span>
+        <span class="material-icons ic">notifications_none</span>
+        <span class="labeled"><span class="material-icons help-ic">support</span> HELP</span>
+        <span class="labeled" onclick="toggleAvatar(event)"><span class="material-icons">power_settings_new</span> LOGOUT</span>
+      </div>
+
+      <div class="av-dropdown" id="avatarMenu">
+        <div class="you">
+          <strong>Alice Thompson</strong>
+          alice@sorrentogrammar.edu
+        </div>
+        <div class="item"><span class="material-icons">person</span> My profile</div>
+        <div class="item" onclick="goTo('mycal')"><span class="material-icons">event</span> My calendar</div>
+        <div class="item"><span class="material-icons">notifications</span> Notification preferences</div>
+        <div class="sep"></div>
+        <div class="item" onclick="resetPrototypeData()" style="color: var(--brand-danger);"><span class="material-icons">restart_alt</span> Reset prototype data</div>
+        <div class="item"><span class="material-icons">logout</span> Sign out</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- =========================== -->
+      <!-- SCREEN: Schedule List       -->
+      <!-- =========================== -->
+      <div id="screen-list" class="screen active">
+        <div class="h1-row">
+          <h1 class="h1">Interviews</h1>
+          <button class="btn btn-primary" onclick="goTo('create')"><span class="material-icons">add</span> Create interview</button>
+        </div>
+        <p class="h1-sub" id="schedule-list-subtitle">No interviews yet</p>
+
+        <div class="card" id="schedule-list-card">
+          <div class="row-toolbar">
+            <div class="row-count" id="schedule-list-count">0 Interviews</div>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th>Dates</th><th>Staff</th><th>Bookings</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="schedule-list-body"></tbody>
+          </table>
+          <div class="empty-state" id="schedule-list-empty">No data available in table</div>
+          <div class="pager" id="schedule-list-pager" style="display:none;">
+            <div class="pager-ipp">Items per page <span class="ipp-value">10 <span class="material-icons">arrow_drop_down</span></span></div>
+            <div class="pager-range">0 of 0</div>
+            <div class="pager-arrows">
+              <span class="material-icons">first_page</span>
+              <span class="material-icons">chevron_left</span>
+              <span class="material-icons">chevron_right</span>
+              <span class="material-icons">last_page</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== -->
+      <!-- SCREEN: Appointments List   -->
+      <!-- =========================== -->
+      <div id="screen-appointments" class="screen">
+        <!-- Filter row -->
+        <div class="card students-filters">
+          <div class="filter-grid" style="grid-template-columns: repeat(3, 1fr) auto;">
+            <div class="filter-field"><label>Year</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>Timeline</label><div class="filter-input" style="border-bottom-color: var(--brand);"><span style="color: var(--brand);">Past Appointments</span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>Appointment Type</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <button class="filter-refresh"><span class="material-icons">refresh</span></button>
+          </div>
+        </div>
+
+        <div class="students-actions">
+          <div class="action-group">
+            <div style="flex: 1;"></div>
+            <button class="btn btn-primary"><span class="material-icons">add</span> Add appointment</button>
+          </div>
+        </div>
+
+        <div class="students-meta">
+          <span style="font-size: 13px;" id="appointments-count">0 Appointments</span>
+          <div style="flex: 1;"></div>
+          <input type="search" placeholder="Search…" style="border: none; border-bottom: 1px solid var(--border); padding: 4px 0; outline: none; font-size: 13px; min-width: 200px;" />
+        </div>
+
+        <div class="card" style="margin-top: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36px; padding-right: 0;"><input type="checkbox" /></th>
+                <th>Date and Time</th>
+                <th>Appointment Type</th>
+                <th>Assignee</th>
+                <th>Contact(s)</th>
+                <th>Student(s)</th>
+                <th>Total RSVP</th>
+                <th>Families</th>
+                <th>Total Checked In</th>
+                <th style="width: 1%; white-space: nowrap;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-body"></tbody>
+          </table>
+          <div class="empty-state" id="appointments-empty" style="display:none;">No data available in table</div>
+          <div class="pager" id="appointments-pager" style="display:none;">
+            <div class="pager-ipp">Items per page <span class="ipp-value">10 <span class="material-icons">arrow_drop_down</span></span></div>
+            <div class="pager-range">0 of 0</div>
+            <div class="pager-arrows">
+              <span class="material-icons">first_page</span>
+              <span class="material-icons">chevron_left</span>
+              <span class="material-icons">chevron_right</span>
+              <span class="material-icons">last_page</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================== -->
+      <!-- SCREEN: Students List       -->
+      <!-- =========================== -->
+      <div id="screen-students" class="screen">
+        <!-- Filter row -->
+        <div class="card students-filters">
+          <div class="filter-grid">
+            <div class="filter-field"><label>Date Created</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>Starti…</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>Intake Year Level</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>Class Groups</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>Stage</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>Status</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <div class="filter-field"><label>More…</label><div class="filter-input"><span></span><span class="material-icons">arrow_drop_down</span></div></div>
+            <button class="filter-refresh"><span class="material-icons">refresh</span></button>
+          </div>
+        </div>
+
+        <!-- Action button row -->
+        <div class="students-actions" id="students-action-bar">
+          <div class="action-group">
+            <button class="btn btn-cyan"><span class="material-icons">content_copy</span> Look for duplicates</button>
+            <button class="btn btn-primary"><span class="material-icons">file_download</span> Export <span class="material-icons">arrow_drop_down</span></button>
+            <button class="btn btn-primary"><span class="material-icons">file_upload</span> Import</button>
+            <button class="btn btn-primary students-selected-action" id="btn-invite-to-interview" onclick="openInviteToInterview()"><span class="material-icons">mail</span> Invite to interview</button>
+            <button class="btn btn-primary students-selected-action"><span class="material-icons">edit</span> Edit selected</button>
+            <button class="btn btn-cyan students-selected-action"><span class="material-icons">call_merge</span> Merge</button>
+            <button class="btn btn-cyan students-selected-action"><span class="material-icons">assignment</span> Send form invite</button>
+            <button class="btn btn-cyan students-selected-action"><span class="material-icons">send</span> Send message</button>
+          </div>
+          <div class="action-group" style="margin-top: 12px;">
+            <button class="btn btn-danger-solid students-selected-action"><span class="material-icons">delete</span> Delete selected</button>
+            <div style="flex: 1;"></div>
+            <button class="btn btn-primary"><span class="material-icons">person_add</span> Add</button>
+          </div>
+        </div>
+
+        <!-- View / count / search -->
+        <div class="students-meta">
+          <span style="color: var(--muted); font-size: 12.5px;">View by:</span>
+          <span class="material-icons" style="color: var(--muted); font-size: 18px;">person</span>
+          <span style="font-size: 13px;" id="students-count">0 Students</span>
+          <div style="flex: 1;"></div>
+          <input type="search" id="students-search" placeholder="Search…" style="border: none; border-bottom: 1px solid var(--border); padding: 4px 0; outline: none; font-size: 13px; min-width: 200px;" />
+        </div>
+
+        <!-- Students table -->
+        <div class="card" style="margin-top: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36px; padding-right: 0;"><input type="checkbox" id="students-select-all" onclick="toggleAllStudents(this.checked)" /></th>
+                <th style="width: 60px;">Export</th>
+                <th>Name</th>
+                <th>Score</th>
+                <th>Starting Year</th>
+                <th>Year</th>
+                <th>Stage</th>
+                <th>Status</th>
+                <th>Contact</th>
+                <th>Mobile Phone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+
+      <!-- =========================== -->
+      <!-- SCREEN: Schedule Detail     -->
+      <!-- =========================== -->
+      <div id="screen-detail" class="screen">
+        <a class="back-link" onclick="goTo('list')"><span class="material-icons">chevron_left</span> Back to interviews</a>
+
+        <div class="h1-row">
+          <div>
+            <h1 class="h1"><span id="detail-name">Interview</span> <span id="detail-status" style="margin-left:6px; vertical-align: 3px;"></span></h1>
+            <p class="h1-sub" id="detail-meta"></p>
+          </div>
+          <div>
+            <span id="detail-booking-link" data-url="" style="display:none;"></span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="num" id="detail-stat-booked">0</div><div class="lbl">Booked</div></div>
+          <div class="stat"><div class="num" id="detail-stat-invited">0 / 0</div><div class="lbl">Booked / Invited</div></div>
+          <div class="stat"><div class="num" id="detail-stat-available">0</div><div class="lbl">Available slots</div></div>
+          <div class="stat"><div class="num" id="detail-stat-staff">0</div><div class="lbl">Staff</div></div>
+          <div class="stat"><div class="num" id="detail-stat-days">0</div><div class="lbl">Days remaining</div></div>
+        </div>
+
+        <div class="card">
+          <div class="tabs">
+            <div class="tab active" data-tab="calendar" onclick="switchTab('calendar')">Calendar</div>
+            <div class="tab" data-tab="bookings" onclick="switchTab('bookings')">Bookings <span class="badge" id="tab-badge-bookings">0</span></div>
+            <div class="tab" data-tab="settings" onclick="switchTab('settings')">Settings</div>
+          </div>
+
+          <!-- TAB: Calendar -->
+          <div id="tab-calendar" class="tab-content active">
+            <div class="grid-controls">
+              <span class="step material-icons" onclick="shiftCalendarWeek(-1)">chevron_left</span>
+              <div class="week" id="calendar-week-label"></div>
+              <span class="step material-icons" onclick="shiftCalendarWeek(1)">chevron_right</span>
+            </div>
+            <div style="padding: 4px 16px 8px 16px;" id="calendar-grid-container"></div>
+            <div class="legend">
+              <span><span class="d free"></span>Available</span>
+              <span><span class="d booked"></span>Booked (click to see family)</span>
+            </div>
+          </div>
+
+          <!-- TAB: Bookings -->
+          <div id="tab-bookings" class="tab-content">
+            <div class="row-toolbar">
+              <div class="row-count" id="bookings-count">0 Bookings</div>
+            </div>
+            <table>
+              <thead><tr><th>When</th><th>Family</th><th>Student</th><th>Assigned to</th><th>Status</th><th style="text-align: right; padding-right: 16px; width: 1%; white-space: nowrap;">Actions</th></tr></thead>
+              <tbody id="bookings-tab-body"></tbody>
+            </table>
+            <div class="empty-state" id="bookings-tab-empty" style="display:none;">No data available in table</div>
+            <div class="pager" id="bookings-tab-pager" style="display:none;">
+              <div class="pager-ipp">Items per page <span class="ipp-value">10 <span class="material-icons">arrow_drop_down</span></span></div>
+              <div class="pager-range">0 of 0</div>
+              <div class="pager-arrows">
+                <span class="material-icons">first_page</span>
+                <span class="material-icons">chevron_left</span>
+                <span class="material-icons">chevron_right</span>
+                <span class="material-icons">last_page</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: Settings -->
+          <div id="tab-settings" class="tab-content">
+            <div class="card-body">
+              <div class="info-banner" id="settings-banner"></div>
+
+              <div class="setting-row"><span class="label">Interview name</span><span class="value"><input id="settings-name-input" /></span><span class="help">Shown to staff, not parents</span></div>
+              <div class="setting-row"><span class="label">Staff pool</span><span class="value" id="settings-staff-list"></span><span class="help"><a class="btn btn-link" id="settings-manage-btn" style="padding: 2px 6px;" onclick="openManageStaff()">Manage</a></span></div>
+              <div class="setting-row"><span class="label">Date range</span><span class="value" style="display: flex; gap: 8px; align-items: center;"><input type="date" id="settings-start-date" style="flex: 1;" /><span style="color: var(--muted);">→</span><input type="date" id="settings-end-date" style="flex: 1;" /></span><span class="help">Extending is safe</span></div>
+              <div class="setting-row"><span class="label">Days of the week</span><span class="value"><div class="chips" id="settings-days-chips">
+                <span class="chip" data-dow="1" onclick="toggleChip(this); onSettingsDaysChanged();">Mon</span>
+                <span class="chip" data-dow="2" onclick="toggleChip(this); onSettingsDaysChanged();">Tue</span>
+                <span class="chip" data-dow="3" onclick="toggleChip(this); onSettingsDaysChanged();">Wed</span>
+                <span class="chip" data-dow="4" onclick="toggleChip(this); onSettingsDaysChanged();">Thu</span>
+                <span class="chip" data-dow="5" onclick="toggleChip(this); onSettingsDaysChanged();">Fri</span>
+                <span class="chip" data-dow="6" onclick="toggleChip(this); onSettingsDaysChanged();">Sat</span>
+                <span class="chip" data-dow="0" onclick="toggleChip(this); onSettingsDaysChanged();">Sun</span>
+              </div></span><span class="help">Adding days is safe</span></div>
+              <div class="setting-row"><span class="label">Daily hours</span><span class="value" style="display: flex; gap: 8px; align-items: center;"><input type="time" id="settings-day-start" style="flex: 1;" /><span style="color: var(--muted);">–</span><input type="time" id="settings-day-end" style="flex: 1;" /></span><span class="help">Default hours · widening is safe</span></div>
+              <div class="setting-row" style="grid-template-columns: 160px 1fr;"><span class="label">Per-day overrides</span><span class="value" id="settings-day-overrides"></span></div>
+              <div class="setting-row locked"><span class="label">Slot duration</span><span class="value"><span class="material-icons">lock</span> <span id="settings-slot">30 minutes</span></span><span class="help">Locked while bookings exist</span></div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);" id="settings-actions">
+                <button class="btn btn-flat" id="settings-cancel-btn" onclick="renderScheduleDetail()">Cancel</button>
+                <button class="btn btn-primary" id="settings-save-btn" onclick="saveScheduleSettings()" disabled>Save changes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- =========================== -->
+      <!-- SCREEN: Create / Edit       -->
+      <!-- =========================== -->
+      <div id="screen-create" class="screen">
+        <a class="back-link" onclick="goTo('list')"><span class="material-icons">chevron_left</span> Back to interviews</a>
+
+        <div class="h1-row">
+          <div>
+            <h1 class="h1">Create Interview <span class="pill draft" style="margin-left: 6px; vertical-align: 3px;">Draft</span></h1>
+          </div>
+        </div>
+
+        <div class="create-layout">
+
+          <!-- Section: Basics — full width across top -->
+          <div class="card full">
+            <div class="section-head">
+              <span class="icon-wrap"><span class="material-icons">info</span></span>
+              <div>
+                <div class="section-title">Basics</div>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="grid2">
+                <div class="field"><label>Interview name</label><input id="create-name" placeholder="e.g. Term 2 Interviews" /></div>
+                <div class="field"><label>Appointment type</label><select id="create-type"><option>Interview</option><option>Tour</option><option>Scholarship Panel</option></select></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: When — left column -->
+          <div class="card">
+            <div class="section-head">
+              <span class="icon-wrap"><span class="material-icons">event</span></span>
+              <div>
+                <div class="section-title">When</div>
+                <div class="section-desc">Dates, hours and slot duration</div>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="grid3">
+                <div class="field"><label>Start date</label><input type="date" id="create-start-date" /></div>
+                <div class="field"><label>End date</label><input type="date" id="create-end-date" /></div>
+                <div class="field"><label>Slot duration</label><select id="create-slot"><option value="30">30 min</option><option value="15">15 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div>
+              </div>
+              <div class="field">
+                <label>Days of the week</label>
+                <div class="chips" id="create-days">
+                  <span class="chip on" data-dow="1" onclick="toggleChip(this); onCreateDaysChanged();">Mon</span>
+                  <span class="chip on" data-dow="2" onclick="toggleChip(this); onCreateDaysChanged();">Tue</span>
+                  <span class="chip on" data-dow="3" onclick="toggleChip(this); onCreateDaysChanged();">Wed</span>
+                  <span class="chip on" data-dow="4" onclick="toggleChip(this); onCreateDaysChanged();">Thu</span>
+                  <span class="chip on" data-dow="5" onclick="toggleChip(this); onCreateDaysChanged();">Fri</span>
+                  <span class="chip off" data-dow="6" onclick="toggleChip(this); onCreateDaysChanged();">Sat</span>
+                  <span class="chip off" data-dow="0" onclick="toggleChip(this); onCreateDaysChanged();">Sun</span>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label>Daily start time</label><input type="time" id="create-day-start" value="09:00" oninput="onCreateDailyHoursChanged()" /></div>
+                <div class="field"><label>Daily end time</label><input type="time" id="create-day-end" value="15:00" oninput="onCreateDailyHoursChanged()" /></div>
+              </div>
+              <div class="field">
+                <label>Per-day overrides <span style="color: var(--muted); font-weight: 400;">(optional)</span></label>
+                <div id="create-day-overrides" style="margin-top: 4px;"></div>
+              </div>
+              <div class="note" id="create-note">→ Pick a date range, days and slot duration to preview slot generation.</div>
+            </div>
+          </div>
+
+          <!-- Section: Staff — right column -->
+          <div class="card">
+            <div class="section-head">
+              <span class="icon-wrap"><span class="material-icons">people</span></span>
+              <div>
+                <div class="section-title">Staff pool</div>
+                <div class="section-desc">ET auto-assigns from this pool when parents book.</div>
+              </div>
+            </div>
+            <div class="section-body" style="padding: 6px 10px;" id="create-staff-list"></div>
+          </div>
+
+        </div>
+
+        <div class="form-actions-row">
+          <button class="btn btn-flat" onclick="goTo('list')">Cancel</button>
+          <button class="btn btn-flat" onclick="saveScheduleFromForm(true)">Save as draft</button>
+          <button class="btn btn-primary" onclick="saveScheduleFromForm(false)"><span class="material-icons">check</span> Create &amp; open for booking</button>
+        </div>
+      </div>
+
+
+      <!-- =========================== -->
+      <!-- SCREEN: My Calendar (staff) -->
+      <!-- =========================== -->
+      <div id="screen-mycal" class="screen">
+        <a class="back-link" onclick="goTo('list')"><span class="material-icons">chevron_left</span> Back</a>
+
+        <div class="h1-row"><h1 class="h1">My Calendar</h1></div>
+        <p class="h1-sub">Connect your calendar so ET can see when you're free, and create calendar invites for assigned interviews.</p>
+
+        <div class="card" style="max-width: 560px;">
+          <div class="card-head">Calendar connection</div>
+          <div class="card-body">
+            <!-- Disconnected state -->
+            <div id="cal-disconnected">
+              <div style="background: #fff8e1; border-left: 3px solid var(--orange); padding: 10px 12px; border-radius: 0 4px 4px 0; font-size: 12.5px; margin-bottom: 14px;">
+                <strong>No calendar connected.</strong> ET treats you as free 9 AM – 6 PM.
+              </div>
+              <button class="btn btn-flat" style="border: 1px solid var(--border); width: 100%; justify-content: flex-start; margin-bottom: 8px; padding: 12px;" onclick="connectCal('Google')">
+                <span style="width: 22px; height: 22px; background: linear-gradient(135deg, #4285f4 0%, #34a853 50%, #fbbc05 75%, #ea4335 100%); color: #fff; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; text-transform: none;">G</span>
+                <span style="text-transform: none; font-size: 13px; font-weight: 500;">Connect Google Calendar</span>
+                <span class="material-icons" style="margin-left: auto; color: var(--muted);">arrow_forward</span>
+              </button>
+              <div style="background: #fafafa; border-left: 3px solid var(--brand-100); padding: 10px 12px; border-radius: 0 4px 4px 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 12px;">
+                <strong style="color: var(--text);">ET will read</strong> only event start/end times — never titles, attendees, or details.
+              </div>
+            </div>
+
+            <!-- Connected state -->
+            <div id="cal-connected" style="display: none;">
+              <div style="border: 1px solid var(--green-bg); background: var(--green-bg); border-radius: 4px; padding: 12px 14px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="material-icons" style="color: var(--green); font-size: 18px;">check_circle</span>
+                  <div>
+                    <div style="font-size: 13px; color: var(--text); font-weight: 500;" id="cal-provider-name">Google Calendar connected</div>
+                    <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">alice@sorrentogrammar.edu · Synced 2 minutes ago</div>
+                  </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                  <span style="font-size: 11px; color: var(--muted);">Read events · Create events</span>
+                  <button class="btn btn-flat" style="font-size: 11px; padding: 4px 8px;" onclick="showModal('modal-disconnect')">Disconnect</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 560px;">
+          <div class="card-head">My upcoming interviews</div>
+          <div class="card-body" style="padding: 0;" id="mycal-upcoming"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+
+<!-- ================================ -->
+<!-- MODAL: Reassign                  -->
+<!-- ================================ -->
+<div id="modal-reassign" class="modal-overlay" onclick="if(event.target===this) hideModal('modal-reassign')">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="title">Reassign appointment</div>
+        <div style="font-size: 11.5px; color: var(--muted); margin-top: 1px;" id="reassign-when">Tuesday 15 April · 9:30 AM</div>
+      </div>
+      <span class="material-icons x" onclick="hideModal('modal-reassign')">close</span>
+    </div>
+    <div class="modal-body">
+      <div class="slot-info">
+        <div class="when" id="reassign-family">Booking: Johnson family · Yr 8</div>
+        <div class="who"><span class="strike" id="reassign-current">Alice Thompson</span> needs to be reassigned</div>
+      </div>
+
+      <div class="section-label">Pick a new staff member</div>
+
+      <div class="candidate selected" onclick="selectCandidate(this)">
+        <span class="radio"></span>
+        <span class="av-sm">CR</span>
+        <div style="flex: 1;">
+          <div class="name">Charlie Reyes</div>
+          <div class="reason ok">✓ Free at this time · 8 bookings this week</div>
+        </div>
+      </div>
+
+      <div class="candidate disabled">
+        <span class="radio"></span>
+        <span class="av-sm">BN</span>
+        <div style="flex: 1;">
+          <div class="name">Bob Nguyen</div>
+          <div class="reason warn">✕ Already interviewing the Smith family at this time</div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top: 14px;">Reason (optional)</div>
+      <input class="reason-input" placeholder="e.g. Alice has a last-minute conflict" id="reassign-reason" />
+
+      <div style="margin-top: 16px; padding: 10px 12px; background: #fafafa; border-radius: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.6;">
+        <strong style="color: var(--text);">When you confirm:</strong><br>
+        · Alice gets a notification + her calendar event is cancelled<br>
+        · Charlie gets a notification + a new calendar invite<br>
+        · The parent is <em>not</em> notified — the time hasn't changed
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-flat" onclick="hideModal('modal-reassign')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmReassign()">Confirm reassignment</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================ -->
+<!-- MODAL: Disconnect calendar       -->
+<!-- ================================ -->
+<div id="modal-disconnect" class="modal-overlay" onclick="if(event.target===this) hideModal('modal-disconnect')">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="title">Disconnect Google Calendar?</div>
+        <div style="font-size: 11.5px; color: var(--muted); margin-top: 1px;">alice@sorrentogrammar.edu</div>
+      </div>
+      <span class="material-icons x" onclick="hideModal('modal-disconnect')">close</span>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom: 8px; color: var(--muted); font-size: 12.5px;">You have <strong style="color: var(--text);">25 upcoming interviews</strong> assigned to you. Disconnecting will:</div>
+
+      <div style="background: var(--green-bg); padding: 8px 10px; border-radius: 3px; margin-bottom: 6px; display: flex; gap: 8px; font-size: 12.5px;">
+        <span class="material-icons" style="color: var(--green); font-size: 16px; flex: 0 0 16px;">check_circle</span>
+        <div><strong>Keep all 25 interviews assigned.</strong> Times don't change. Parents aren't notified.</div>
+      </div>
+
+      <div style="background: #fff8e1; padding: 8px 10px; border-radius: 3px; margin-bottom: 6px; display: flex; gap: 8px; font-size: 12.5px;">
+        <span class="material-icons" style="color: var(--orange); font-size: 16px; flex: 0 0 16px;">warning</span>
+        <div><strong>Stop reading your calendar.</strong> ET will assume you're free 9 AM – 3 PM. New bookings could land during your real meetings.</div>
+      </div>
+
+      <div style="background: #fff8e1; padding: 8px 10px; border-radius: 3px; display: flex; gap: 8px; font-size: 12.5px;">
+        <span class="material-icons" style="color: var(--orange); font-size: 16px; flex: 0 0 16px;">link_off</span>
+        <div><strong>Orphan the 25 calendar invites</strong> ET created. They stay visible but ET can't update them anymore.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-flat" onclick="hideModal('modal-disconnect')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDisconnect()">Disconnect anyway</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================ -->
+<!-- MODAL: Slot detail (booked cell) -->
+<!-- ================================ -->
+<div id="modal-slot" class="modal-overlay" onclick="if(event.target===this) hideModal('modal-slot')">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="title" id="slot-modal-title">Slot</div>
+        <div style="font-size: 11.5px; color: var(--muted); margin-top: 1px;" id="slot-modal-sub"></div>
+      </div>
+      <span class="material-icons x" onclick="hideModal('modal-slot')">close</span>
+    </div>
+    <div class="modal-body" id="slot-modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-flat" onclick="hideModal('modal-slot')">Close</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================ -->
+<!-- MODAL: Manage staff pool         -->
+<!-- ================================ -->
+<div id="modal-invite" class="modal-overlay" onclick="if(event.target===this) hideModal('modal-invite')">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="title">Invite to interview</div>
+        <div style="font-size: 11.5px; color: var(--muted); margin-top: 1px;" id="invite-subtitle">Pick an interview to invite the selected students.</div>
+      </div>
+      <span class="material-icons x" onclick="hideModal('modal-invite')">close</span>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Interview</label>
+        <select id="invite-schedule-select"></select>
+      </div>
+      <div id="invite-schedule-meta" style="font-size: 12px; color: var(--muted); margin-top: 6px;"></div>
+      <div style="margin-top: 14px; padding: 10px 12px; background: #f7f3fa; border-radius: 4px; font-size: 12.5px;">
+        <strong>Selected students</strong>
+        <div id="invite-students-summary" style="margin-top: 6px; color: var(--muted);"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-flat" onclick="hideModal('modal-invite')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmInviteToInterview()"><span class="material-icons">send</span> Send invitations</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-staff" class="modal-overlay" onclick="if(event.target===this) hideModal('modal-staff')">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="title">Manage staff pool</div>
+        <div style="font-size: 11.5px; color: var(--muted); margin-top: 1px;">Add or remove staff. Bookings already assigned to a removed staff member stay assigned.</div>
+      </div>
+      <span class="material-icons x" onclick="hideModal('modal-staff')">close</span>
+    </div>
+    <div class="modal-body">
+      <div id="staff-list" style="margin-bottom: 14px;"></div>
+      <div style="display: flex; gap: 8px; align-items: flex-end;">
+        <div class="field" style="flex: 1;"><label>Add staff member</label><input id="staff-add-input" placeholder="Name (e.g. Dana Miller)" onkeydown="if(event.key==='Enter') addStaffMember()" /></div>
+        <button class="btn btn-flat" onclick="addStaffMember()"><span class="material-icons">add</span> Add</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-flat" onclick="hideModal('modal-staff')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStaffPool()"><span class="material-icons">check</span> Save changes</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================ -->
+<!-- TOAST                            -->
+<!-- ================================ -->
+<div id="screen-parent" class="parent-screen"></div>
+
+<div id="toast" class="toast"><span class="material-icons">check_circle</span> <span id="toast-text"></span></div>
+
+
+<script>
+  // ============================================================
+  // State module — persists schedules + bookings to localStorage.
+  // "Starts fresh" means an empty default state on first load.
+  // ============================================================
+  const STATE_KEY = 'et-interview-mockup:v1';
+  const DEFAULT_STATE = { schedules: [], bookings: [], invites: [] };
+  // Mocked student directory — in production this comes from ET's Inquiries module.
+  const MOCK_STUDENTS = [
+    { id: 'st-1',  name: 'Anderson, Mia',     score: 95,  year: 'Year 7',  startingYear: '2027 - 2028', stage: 'Applicant', status: 'Application Submitted', contactName: 'Anderson, Sarah',   phone: '+61 412 555 101' },
+    { id: 'st-2',  name: 'Brown, Lucas',      score: 100, year: 'Year 8',  startingYear: '2027 - 2028', stage: 'Applicant', status: 'Application Submitted', contactName: 'Brown, Michael',    phone: '+61 412 555 102' },
+    { id: 'st-3',  name: 'Chen, Emily',       score: 88,  year: 'Year 7',  startingYear: '2027 - 2028', stage: 'Applicant', status: 'Application In Progress', contactName: 'Chen, David',     phone: '+61 412 555 103' },
+    { id: 'st-4',  name: 'Davies, Oliver',    score: 78,  year: 'Year 9',  startingYear: '2026 - 2027', stage: 'Interest',  status: 'Warm Prospect',         contactName: 'Davies, Jane',      phone: '+61 412 555 104' },
+    { id: 'st-5',  name: 'Evans, Sophie',     score: 100, year: 'Year 8',  startingYear: '2027 - 2028', stage: 'Applicant', status: 'Application Submitted', contactName: 'Evans, Robert',     phone: '+61 412 555 105' },
+    { id: 'st-6',  name: 'Fitzgerald, Liam',  score: 65,  year: 'Year 10', startingYear: '2026 - 2027', stage: 'Interest',  status: 'Prospect',              contactName: 'Fitzgerald, Anna',  phone: '+61 412 555 106' },
+    { id: 'st-7',  name: 'Garcia, Isabella',  score: 92,  year: 'Year 7',  startingYear: '2027 - 2028', stage: 'Applicant', status: 'Application In Progress', contactName: 'Garcia, Carlos',  phone: '+61 412 555 107' },
+    { id: 'st-8',  name: 'Hassan, Noah',      score: 70,  year: 'Year 8',  startingYear: '2027 - 2028', stage: 'Interest',  status: 'Warm Prospect',         contactName: 'Hassan, Layla',     phone: '+61 412 555 108' },
+    { id: 'st-9',  name: 'Ivanov, Anya',      score: 84,  year: 'Year 9',  startingYear: '2026 - 2027', stage: 'Applicant', status: 'Application Submitted', contactName: 'Ivanov, Dmitri',    phone: '+61 412 555 109' },
+    { id: 'st-10', name: 'Johnson, Ethan',    score: 100, year: 'Year 7',  startingYear: '2027 - 2028', stage: 'Applicant', status: 'Application In Progress', contactName: 'Johnson, Rachel', phone: '+61 412 555 110' },
+  ];
+  let studentSelection = new Set();
+  let state = loadState();
+  let currentScheduleId = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const parsed = JSON.parse(raw);
+      return { schedules: parsed.schedules || [], bookings: parsed.bookings || [], invites: parsed.invites || [] };
+    } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+  }
+  function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
+  function resetPrototypeData() {
+    if (!confirm('Clear all prototype data? This removes every interview and booking.')) return;
+    localStorage.removeItem(STATE_KEY);
+    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    currentScheduleId = null;
+    location.hash = '';
+    closeAvatarMenu();
+    goTo('list');
+    showToast('Prototype data reset', 'info');
+  }
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'id-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  }
+
+  // ============================================================
+  // School staff directory (mock). In production this comes from
+  // an admin-managed user list. For the prototype it's static, but
+  // each connected staff has deterministic "busy" times pulled
+  // from their Google Calendar — meetings ET can see but not detail.
+  // ============================================================
+  const STAFF_DIRECTORY = [
+    { name: 'Alice Thompson', role: 'Admissions',         calendar: 'google', busyDays: [2, 4] }, // Tue, Thu
+    { name: 'Bob Nguyen',     role: 'Head of Junior',     calendar: 'google', busyDays: [1, 3] }, // Mon, Wed
+    { name: 'Charlie Reyes',  role: 'Admissions',         calendar: null,     busyDays: [] },     // not connected
+    { name: 'Dana Miller',    role: 'Year 5 Orientation', calendar: 'google', busyDays: [5] },    // Fri
+    { name: 'Evan Park',      role: 'Senior School',      calendar: 'google', busyDays: [3, 5] }, // Wed, Fri
+  ];
+  // Deterministic busy slot times within a busy day — looks like real recurring meetings.
+  const BUSY_SLOT_TIMES = ['10:00', '10:30', '14:00', '14:30'];
+
+  function getStaffProfile(name) {
+    return STAFF_DIRECTORY.find(s => s.name === name) || { name, role: '', calendar: null, busyDays: [] };
+  }
+  function isStaffBusy(name, isoDate, time, excludeScheduleId) {
+    // (1) Google Calendar busy times (mocked deterministically per staff)
+    const p = getStaffProfile(name);
+    if (p.calendar) {
+      const d = new Date(isoDate + 'T00:00:00');
+      if (p.busyDays.includes(d.getDay()) && BUSY_SLOT_TIMES.includes(time)) return true;
+    }
+    // (2) Cross-schedule conflicts: this staff already has a booking in another schedule
+    return state.bookings.some(b =>
+      b.assignedStaff === name &&
+      b.date === isoDate &&
+      b.time === time &&
+      b.scheduleId !== excludeScheduleId
+    );
+  }
+  function availableStaffAt(staffPool, isoDate, time, excludeScheduleId) {
+    return staffPool.filter(name => !isStaffBusy(name, isoDate, time, excludeScheduleId));
+  }
+
+  // --- Date / time helpers ---
+  const DOW_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fmtDateShort(iso) {
+    if (!iso) return '';
+    const d = new Date(iso + 'T00:00:00');
+    return MONTHS[d.getMonth()] + ' ' + d.getDate();
+  }
+  function fmtTime12(t24) {
+    if (!t24) return '';
+    const [h, m] = t24.split(':').map(Number);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = ((h + 11) % 12) + 1;
+    return h12 + ':' + String(m).padStart(2, '0') + ' ' + ampm;
+  }
+  function fmtTimeRange(s, e) { return fmtTime12(s) + ' – ' + fmtTime12(e); }
+  function fmtDays(arr) {
+    if (!arr || arr.length === 0) return '—';
+    if (arr.length === 7) return 'Daily';
+    const sorted = [...arr].sort((a, b) => a - b);
+    if (JSON.stringify(sorted) === '[1,2,3,4,5]') return 'Mon–Fri';
+    return sorted.map(d => DOW_SHORT[d]).join(', ');
+  }
+  // Resolve effective hours for a given day-of-week (0=Sun, 1=Mon, ...).
+  // Returns { start: 'HH:MM', end: 'HH:MM' } — falling back to schedule defaults
+  // when no override is set for that day.
+  function getDayHours(s, dow) {
+    const override = s.dayOverrides?.[dow];
+    if (override && override.start && override.end) return { start: override.start, end: override.end };
+    return { start: s.dailyStart, end: s.dailyEnd };
+  }
+  // Build slots for a specific day-of-week using its effective hours.
+  function generateSlotsForDay(s, dow) {
+    const out = [];
+    const hrs = getDayHours(s, dow);
+    if (!hrs || !hrs.start || !hrs.end) return out;
+    const [sh, sm] = hrs.start.split(':').map(Number);
+    const [eh, em] = hrs.end.split(':').map(Number);
+    const startMin = sh * 60 + sm, endMin = eh * 60 + em;
+    for (let m = startMin; m + s.slotDurationMin <= endMin; m += s.slotDurationMin) {
+      out.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+    }
+    return out;
+  }
+  // Backwards-compat: union of slots across all active days (for grid rows).
+  function generateSlots(s) {
+    const set = new Set();
+    s.daysOfWeek.forEach(dow => generateSlotsForDay(s, dow).forEach(t => set.add(t)));
+    return [...set].sort();
+  }
+  // Is `time` (HH:MM) inside the day's effective range?
+  function isTimeInDayRange(s, dow, time) {
+    const hrs = getDayHours(s, dow);
+    if (!hrs || !hrs.start || !hrs.end) return false;
+    return time >= hrs.start && time < hrs.end;
+  }
+  function getValidDates(s) {
+    const out = [];
+    if (!s.startDate || !s.endDate) return out;
+    const start = new Date(s.startDate + 'T00:00:00');
+    const end = new Date(s.endDate + 'T00:00:00');
+    const cur = new Date(start);
+    while (cur <= end) {
+      if (s.daysOfWeek.includes(cur.getDay())) {
+        out.push(isoLocal(cur));
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+  function getBookingsFor(scheduleId) { return state.bookings.filter(b => b.scheduleId === scheduleId); }
+  // How many days in [start, end] match any of the given DOWs (0=Sun..6=Sat).
+  function countValidDates(startDate, endDate, daysOfWeek) {
+    if (!startDate || !endDate || !daysOfWeek || daysOfWeek.length === 0) return 0;
+    let n = 0;
+    const cur = new Date(startDate + 'T00:00:00');
+    const end = new Date(endDate + 'T00:00:00');
+    while (cur <= end) {
+      if (daysOfWeek.includes(cur.getDay())) n++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    return n;
+  }
+  // True capacity: sum of non-busy staff across every valid (date, slot).
+  // Uses per-day effective hours so capacity reflects per-day overrides.
+  function computeCapacity(s) {
+    let total = 0;
+    const validDates = getValidDates(s);
+    for (const dateStr of validDates) {
+      const dow = new Date(dateStr + 'T00:00:00').getDay();
+      const slots = generateSlotsForDay(s, dow);
+      for (const t of slots) {
+        total += availableStaffAt(s.staff, dateStr, t, s.id).length;
+      }
+    }
+    return total;
+  }
+  function initials(name) { return (name || '').split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase() || '??'; }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function pillFor(status) {
+    const cls = { open: 'open', draft: 'draft', closed: 'completed', completed: 'completed', full: 'full' }[status] || 'draft';
+    const label = { open: 'Open', draft: 'Draft', closed: 'Closed', completed: 'Completed', full: 'Full' }[status] || status;
+    return '<span class="pill ' + cls + '">' + label + '</span>';
+  }
+  // Derived state: true when every staff-slot in range is taken.
+  function isScheduleFull(s) {
+    if (!s || s.status !== 'open') return false;
+    const capacity = computeCapacity(s);
+    if (capacity === 0) return false;
+    return getBookingsFor(s.id).length >= capacity;
+  }
+  // Use this anywhere we'd display a status pill so "full" is shown derivedly.
+  function effectiveStatus(s) {
+    return isScheduleFull(s) ? 'full' : s.status;
+  }
+
+  // --- Navigation ---
+  function goTo(screenId, scheduleId) {
+    closeAllPopovers();
+    closeAvatarMenu();
+    if (scheduleId) currentScheduleId = scheduleId;
+    // hide parent screen, show app shell
+    const parent = document.getElementById('screen-parent');
+    parent.classList.remove('active');
+    parent.innerHTML = '';
+    document.getElementById('app-shell').style.display = '';
+    if (location.hash) location.hash = '';
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + screenId).classList.add('active');
+    const titles = { list: 'Interviews', detail: 'Interview', create: 'New interview', mycal: 'My Calendar', students: 'Students List', appointments: 'Appointments List' };
+    document.getElementById('pageTitle').textContent = titles[screenId] || 'Interviews';
+    // Update nav active highlight
+    document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+    const navMap = { students: 'nav-students', appointments: 'nav-appointments' };
+    const navId = navMap[screenId] || 'nav-schedules';
+    const navEl = document.getElementById(navId);
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo(0, 0);
+    if (screenId === 'list') renderScheduleList();
+    if (screenId === 'detail') { renderScheduleDetail(); switchTab('calendar'); }
+    if (screenId === 'create') resetCreateForm();
+    if (screenId === 'mycal') renderMyCalendar();
+    if (screenId === 'students') renderStudentsList();
+    if (screenId === 'appointments') renderAppointmentsList();
+  }
+
+  // Current user (the staff member viewing their own calendar). For the prototype,
+  // we treat 'Alice Thompson' as the logged-in user — matches the avatar tooltip.
+  const CURRENT_USER = 'Alice Thompson';
+
+  function renderMyCalendar() {
+    const container = document.getElementById('mycal-upcoming');
+    if (!container) return;
+    const now = new Date();
+    const upcoming = state.bookings
+      .filter(b => b.assignedStaff === CURRENT_USER)
+      .filter(b => new Date(b.date + 'T' + b.time) >= now)
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+    if (upcoming.length === 0) {
+      container.innerHTML = '<div style="padding: 20px 16px; color: var(--muted); font-size: 12.5px; text-align: center;">No upcoming interviews assigned to you.</div>';
+      return;
+    }
+    const VISIBLE = 8;
+    const head = upcoming.slice(0, VISIBLE).map(b => {
+      const dt = new Date(b.date + 'T00:00:00');
+      const day = DOW_SHORT[dt.getDay()] + ' ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()];
+      const sched = state.schedules.find(s => s.id === b.scheduleId);
+      const schedName = sched ? sched.name : 'Interview';
+      return '<div style="padding: 12px 16px; border-bottom: 1px solid #f3f3f3;">' +
+        '<div style="font-weight: 500;">' + day + ' · ' + fmtTime12(b.time) + '</div>' +
+        '<div style="color: var(--muted); font-size: 11.5px;">' + escapeHtml(b.familyName) + ' family · ' + escapeHtml(schedName) + '</div>' +
+      '</div>';
+    }).join('');
+    const more = upcoming.length > VISIBLE
+      ? '<div style="padding: 12px 16px; color: var(--muted); font-size: 12px;">… ' + (upcoming.length - VISIBLE) + ' more</div>'
+      : '';
+    container.innerHTML = head + more;
+  }
+  function openSchedule(scheduleId) {
+    if (scheduleId !== currentScheduleId) calendarWeekAnchor = null;
+    goTo('detail', scheduleId);
+  }
+
+  // --- Tabs ---
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelector('.tab[data-tab="' + name + '"]').classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  // --- Modals ---
+  function showModal(id) { document.getElementById(id).classList.add('open'); }
+  function hideModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  // --- Toast ---
+  let toastTimer;
+  function showToast(text, kind) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = text;
+    t.style.background = (kind === 'info') ? '#1976d2' : '#2e7d32';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // --- Popovers ---
+  function closeAllPopovers() {
+    document.querySelectorAll('.pop-card').forEach(p => p.classList.remove('open'));
+  }
+  function openPopover(cell, key) {
+    const wasOpen = cell.querySelector('.pop-card').classList.contains('open');
+    closeAllPopovers();
+    if (!wasOpen) cell.querySelector('.pop-card').classList.add('open');
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.gtable td.cell') && !e.target.closest('.pop-card')) closeAllPopovers();
+    if (!e.target.closest('.av-circle') && !e.target.closest('.av-dropdown')) closeAvatarMenu();
+  });
+
+  // --- Reassign ---
+  function openReassign(when, family, current) {
+    document.getElementById('reassign-when').textContent = when;
+    document.getElementById('reassign-family').textContent = 'Booking: ' + family;
+    document.getElementById('reassign-current').textContent = current;
+    closeAllPopovers();
+    showModal('modal-reassign');
+  }
+  function selectCandidate(el) {
+    document.querySelectorAll('.candidate').forEach(c => c.classList.remove('selected'));
+    if (!el.classList.contains('disabled')) el.classList.add('selected');
+  }
+  function confirmReassign() {
+    hideModal('modal-reassign');
+    showToast('Reassigned · 2 notifications sent', 'success');
+  }
+
+  // --- Avatar menu ---
+  function toggleAvatar(e) {
+    e.stopPropagation();
+    document.getElementById('avatarMenu').classList.toggle('open');
+  }
+  function closeAvatarMenu() {
+    document.getElementById('avatarMenu').classList.remove('open');
+  }
+
+  // --- Calendar connect/disconnect ---
+  function connectCal(provider) {
+    document.getElementById('cal-disconnected').style.display = 'none';
+    document.getElementById('cal-connected').style.display = 'block';
+    document.getElementById('cal-provider-name').textContent = provider + ' Calendar connected';
+    showToast(provider + ' calendar connected', 'success');
+  }
+  function confirmDisconnect() {
+    hideModal('modal-disconnect');
+    document.getElementById('cal-connected').style.display = 'none';
+    document.getElementById('cal-disconnected').style.display = 'block';
+    showToast('Calendar disconnected', 'info');
+  }
+
+  // --- Form chips ---
+  function toggleChip(el) {
+    el.classList.toggle('on');
+    el.classList.toggle('off');
+  }
+
+  // ============================================================
+  // Render: schedule list
+  // ============================================================
+  function renderScheduleList() {
+    const tbody = document.getElementById('schedule-list-body');
+    const empty = document.getElementById('schedule-list-empty');
+    const pager = document.getElementById('schedule-list-pager');
+    const card  = document.getElementById('schedule-list-card');
+    const count = document.getElementById('schedule-list-count');
+    const sub   = document.getElementById('schedule-list-subtitle');
+
+    const total = state.schedules.length;
+    if (total === 0) {
+      tbody.innerHTML = '';
+      card.style.display = 'block';
+      empty.style.display = 'block';
+      if (pager) pager.style.display = 'flex';
+      sub.textContent = 'No interviews yet';
+      count.textContent = '0 Interviews';
+      return;
+    }
+    card.style.display = 'block';
+    empty.style.display = 'none';
+    if (pager) pager.style.display = 'none';
+
+    const buckets = { open: 0, draft: 0, closed: 0, completed: 0 };
+    state.schedules.forEach(s => { buckets[s.status] = (buckets[s.status] || 0) + 1; });
+    const parts = [];
+    Object.entries(buckets).forEach(([k, v]) => { if (v) parts.push(v + ' ' + k); });
+    sub.textContent = total + (total === 1 ? ' interview · ' : ' interviews · ') + parts.join(', ');
+    count.textContent = total + (total === 1 ? ' Interview' : ' Interviews');
+
+    tbody.innerHTML = state.schedules.map(s => {
+      const bookings = getBookingsFor(s.id);
+      const slotsTotal = computeCapacity(s);
+      const pct = slotsTotal > 0 ? Math.min(100, Math.round((bookings.length / slotsTotal) * 100)) : 0;
+      const avs = s.staff.slice(0, 3).map(n => '<span class="av">' + initials(n) + '</span>').join('') +
+        (s.staff.length > 3 ? '<span class="av av-extra">+' + (s.staff.length - 3) + '</span>' : '');
+      return '<tr onclick="openSchedule(\'' + s.id + '\')">' +
+        '<td><div class="name">' + escapeHtml(s.name) + '</div><div class="sub">' + escapeHtml(s.appointmentType) + ' · ' + s.slotDurationMin + ' min slots</div></td>' +
+        '<td>' + fmtDateShort(s.startDate) + ' – ' + fmtDateShort(s.endDate) + '<div class="sub">' + fmtDays(s.daysOfWeek) + ' · ' + fmtTimeRange(s.dailyStart, s.dailyEnd) + '</div></td>' +
+        '<td><div class="avs">' + (avs || '<span style="color:var(--muted);">—</span>') + '</div></td>' +
+        '<td>' + (slotsTotal > 0 ? '<div><strong>' + bookings.length + '</strong> <span style="color:var(--muted);">/ ' + slotsTotal + '</span></div><div class="progress"><div style="width:' + pct + '%;"></div></div>' : '<span style="color:var(--muted);">—</span>') + '</td>' +
+        '<td>' + pillFor(effectiveStatus(s)) + '</td>' +
+        '<td style="white-space: nowrap;"><span class="material-icons act-icon link" title="Manage" onclick="event.stopPropagation(); openSchedule(\'' + s.id + '\')">tune</span> ' +
+          (s.status === 'open'
+            ? '<span class="material-icons act-icon" style="color: var(--muted); margin-left: 6px;" title="Close" onclick="event.stopPropagation(); closeScheduleById(\'' + s.id + '\')">lock</span>'
+            : '<span class="material-icons act-icon" style="color: var(--green); margin-left: 6px;" title="Reopen" onclick="event.stopPropagation(); reopenScheduleById(\'' + s.id + '\')">lock_open</span>') +
+        ' <span class="material-icons act-icon" style="color: var(--brand-danger); margin-left: 6px;" title="Delete" onclick="event.stopPropagation(); deleteScheduleById(\'' + s.id + '\')">delete</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // ============================================================
+  // Render: schedule detail
+  // ============================================================
+  function bookingUrlFor(scheduleId) {
+    return location.origin + location.pathname + '#/book/' + scheduleId;
+  }
+  // ============================================================
+  // Students list — invite to interview workflow
+  // ============================================================
+  function renderStudentsList() {
+    studentSelection = new Set(); // reset on screen mount
+    const tbody = document.getElementById('students-body');
+    refreshStudentsCount();
+    tbody.innerHTML = MOCK_STUDENTS.map(st => {
+      const invitesForStudent = state.invites.filter(i => i.studentId === st.id);
+      const inviteTitle = invitesForStudent.map(i => {
+        const sch = state.schedules.find(x => x.id === i.scheduleId);
+        return sch ? sch.name : '(deleted interview)';
+      }).join(', ');
+      const invitedIcon = invitesForStudent.length > 0
+        ? '<span class="material-icons" style="color: var(--green); font-size: 18px;" title="Invited to: ' + escapeHtml(inviteTitle) + '">check</span>'
+        : '';
+      return '<tr>' +
+        '<td style="padding-right: 0;"><input type="checkbox" class="student-cb" data-id="' + st.id + '" onclick="toggleStudent(\'' + st.id + '\', this.checked)" /></td>' +
+        '<td>' + invitedIcon + '</td>' +
+        '<td><a style="color: var(--brand); text-decoration: none; font-weight: 500;">' + escapeHtml(st.name) + '</a></td>' +
+        '<td>' + st.score + '</td>' +
+        '<td>' + escapeHtml(st.startingYear || '') + '</td>' +
+        '<td>' + escapeHtml(st.year) + '</td>' +
+        '<td>' + escapeHtml(st.stage) + '</td>' +
+        '<td>' + escapeHtml(st.status) + '</td>' +
+        '<td><a style="color: var(--brand); text-decoration: none;">' + escapeHtml(st.contactName) + '</a></td>' +
+        '<td>' + escapeHtml(st.phone) + '</td>' +
+        '<td style="white-space: nowrap;"><span class="material-icons act-icon edit" title="Edit">edit</span> <span class="material-icons act-icon" style="color: var(--brand-danger); margin-left: 6px;" title="Delete">delete</span></td>' +
+      '</tr>';
+    }).join('');
+    updateInviteButtonState();
+  }
+  function refreshStudentsCount() {
+    const count = document.getElementById('students-count');
+    if (!count) return;
+    const n = studentSelection.size;
+    count.textContent = MOCK_STUDENTS.length + ' Students' + (n > 0 ? ' / ' + n + ' Selected' : '');
+  }
+  function toggleAllStudents(checked) {
+    document.querySelectorAll('.student-cb').forEach(cb => {
+      cb.checked = checked;
+      const id = cb.getAttribute('data-id');
+      if (checked) studentSelection.add(id); else studentSelection.delete(id);
+    });
+    updateInviteButtonState();
+  }
+  function toggleStudent(id, checked) {
+    if (checked) studentSelection.add(id); else studentSelection.delete(id);
+    // sync the select-all checkbox
+    const all = document.querySelectorAll('.student-cb');
+    const allChecked = Array.from(all).every(cb => cb.checked);
+    const selectAll = document.getElementById('students-select-all');
+    if (selectAll) selectAll.checked = allChecked;
+    updateInviteButtonState();
+  }
+  function updateInviteButtonState() {
+    const bar = document.getElementById('students-action-bar');
+    if (bar) bar.classList.toggle('has-selection', studentSelection.size > 0);
+    refreshStudentsCount();
+  }
+  function openInviteToInterview() {
+    if (studentSelection.size === 0) return;
+    const sel = document.getElementById('invite-schedule-select');
+    const openSchedules = state.schedules.filter(s => s.status === 'open' && !isScheduleFull(s));
+    if (openSchedules.length === 0) {
+      alert('No open interviews with available capacity. Create an interview first.');
+      return;
+    }
+    sel.innerHTML = openSchedules.map(s =>
+      '<option value="' + s.id + '">' + escapeHtml(s.name) + ' · ' + fmtDateShort(s.startDate) + '–' + fmtDateShort(s.endDate) + '</option>'
+    ).join('');
+    sel.onchange = updateInviteScheduleMeta;
+    updateInviteScheduleMeta();
+    const summary = Array.from(studentSelection).map(id => {
+      const st = MOCK_STUDENTS.find(x => x.id === id);
+      return st ? st.name : '';
+    }).filter(Boolean).join(' · ');
+    document.getElementById('invite-students-summary').textContent =
+      studentSelection.size + ' student' + (studentSelection.size === 1 ? '' : 's') + ': ' + summary;
+    showModal('modal-invite');
+  }
+  function updateInviteScheduleMeta() {
+    const sel = document.getElementById('invite-schedule-select');
+    const s = state.schedules.find(x => x.id === sel.value);
+    if (!s) { document.getElementById('invite-schedule-meta').textContent = ''; return; }
+    const remaining = computeCapacity(s) - getBookingsFor(s.id).length;
+    document.getElementById('invite-schedule-meta').textContent =
+      fmtDays(s.daysOfWeek) + ' · ' + fmtTimeRange(s.dailyStart, s.dailyEnd) + ' · ' + remaining + ' slot' + (remaining === 1 ? '' : 's') + ' remaining';
+  }
+  function confirmInviteToInterview() {
+    const scheduleId = document.getElementById('invite-schedule-select').value;
+    if (!scheduleId) { alert('Pick a schedule.'); return; }
+
+    // Classify each selected student into one of three buckets.
+    const newOnes = [];
+    const pendingExisting = [];   // already invited but not booked → resend (reminder)
+    const alreadyBooked = [];     // already booked through invite → always skip
+    studentSelection.forEach(studentId => {
+      const existing = state.invites.find(i => i.studentId === studentId && i.scheduleId === scheduleId);
+      if (!existing) { newOnes.push(studentId); return; }
+      if (isInviteRedeemed(existing)) alreadyBooked.push({ studentId, invite: existing });
+      else pendingExisting.push({ studentId, invite: existing });
+    });
+
+    // Apply: invite new, remind pending, always skip already-booked.
+    let invited = 0, reminded = 0, skippedBooked = alreadyBooked.length;
+    newOnes.forEach(studentId => {
+      state.invites.push({ id: uid(), studentId, scheduleId, sentAt: new Date().toISOString() });
+      invited++;
+    });
+    pendingExisting.forEach(x => {
+      x.invite.sentAt = new Date().toISOString();
+      reminded++;
+    });
+
+    saveState();
+    hideModal('modal-invite');
+    studentSelection = new Set();
+    renderStudentsList();
+
+    // Build a transparent toast: collapse new + reminded into "invited", and surface "booked" as-is.
+    const totalInvited = invited + reminded;
+    const parts = [];
+    if (totalInvited > 0) parts.push(totalInvited + ' invited');
+    if (skippedBooked > 0) parts.push(skippedBooked + ' already booked');
+    showToast(parts.length ? parts.join(' · ') : 'No changes', totalInvited > 0 ? 'success' : 'info');
+  }
+
+  function renderScheduleDetail() {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) { goTo('list'); return; }
+    document.getElementById('pageTitle').textContent = s.name;
+    document.getElementById('detail-name').textContent = s.name;
+    document.getElementById('detail-status').innerHTML = pillFor(effectiveStatus(s));
+    document.getElementById('detail-meta').textContent =
+      fmtDateShort(s.startDate) + ' – ' + fmtDateShort(s.endDate) + ' · ' + s.slotDurationMin + ' min slots · ' +
+      fmtDays(s.daysOfWeek) + ' · ' + fmtTimeRange(s.dailyStart, s.dailyEnd);
+
+    const bookings = getBookingsFor(s.id);
+    const isClosed = s.status !== 'open';
+    const slotsTotal = computeCapacity(s);
+    document.getElementById('detail-stat-booked').textContent = bookings.length;
+    const invitesForSchedule = state.invites.filter(i => i.scheduleId === s.id);
+    const redeemedCount = invitesForSchedule.filter(isInviteRedeemed).length;
+    document.getElementById('detail-stat-invited').textContent = redeemedCount + ' / ' + invitesForSchedule.length;
+    document.getElementById('detail-stat-available').textContent = isClosed ? '—' : Math.max(0, slotsTotal - bookings.length);
+    document.getElementById('detail-stat-staff').textContent = s.staff.length;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const end = new Date(s.endDate + 'T00:00:00');
+    document.getElementById('detail-stat-days').textContent = isClosed ? '—' : Math.max(0, Math.ceil((end - today) / 86400000));
+
+    document.getElementById('settings-name-input').value = s.name;
+    document.getElementById('settings-staff-list').textContent = s.staff.join(', ');
+    document.getElementById('settings-start-date').value = s.startDate;
+    document.getElementById('settings-end-date').value = s.endDate;
+    document.getElementById('settings-day-start').value = s.dailyStart;
+    document.getElementById('settings-day-end').value = s.dailyEnd;
+    document.querySelectorAll('#settings-days-chips .chip').forEach(c => {
+      const dow = parseInt(c.getAttribute('data-dow'), 10);
+      const on = s.daysOfWeek.includes(dow);
+      c.classList.toggle('on', on);
+      c.classList.toggle('off', !on);
+    });
+    document.getElementById('settings-slot').textContent = s.slotDurationMin + ' minutes';
+
+    // Disable / enable settings inputs based on status, and wire dirty tracking
+    ['settings-name-input', 'settings-start-date', 'settings-end-date', 'settings-day-start', 'settings-day-end'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.disabled = isClosed;
+        // Daily-hours changes also re-render the override summaries (they show the new default).
+        const isDailyHours = (id === 'settings-day-start' || id === 'settings-day-end');
+        el.oninput = isDailyHours ? onDailyHoursChanged : updateSettingsDirtyState;
+        el.onchange = isDailyHours ? onDailyHoursChanged : updateSettingsDirtyState;
+      }
+    });
+    document.querySelectorAll('#settings-days-chips .chip').forEach(c => {
+      c.style.pointerEvents = isClosed ? 'none' : '';
+      c.style.opacity = isClosed ? '.5' : '';
+    });
+    renderDayOverrides(s);
+    updateSettingsDirtyState();
+    const manageBtn = document.getElementById('settings-manage-btn');
+    if (manageBtn) {
+      manageBtn.style.pointerEvents = isClosed ? 'none' : '';
+      manageBtn.style.opacity = isClosed ? '.4' : '';
+    }
+    document.getElementById('settings-actions').style.display = isClosed ? 'none' : 'flex';
+
+    const banner = document.getElementById('settings-banner');
+    banner.style.display = 'flex';
+    if (isClosed) {
+      banner.classList.add('warn');
+      banner.innerHTML = '<span class="material-icons">lock</span><div><strong>This interview is closed</strong> — ' + bookings.length + ' existing booking' + (bookings.length === 1 ? '' : 's') + ' preserved. New invitations and bookings are blocked. Reopen from the interview list to resume.</div>';
+    } else {
+      banner.classList.remove('warn');
+      if (bookings.length > 0) {
+        banner.innerHTML = '<span class="material-icons">info</span><div><strong>This interview is open with ' + bookings.length + ' booking' + (bookings.length === 1 ? '' : 's') + '</strong> — you can extend dates, days, or hours freely. Shrinking will show how many bookings would be affected before you save.</div>';
+      } else {
+        banner.innerHTML = '<span class="material-icons">info</span><div><strong>No bookings yet</strong> — share the booking link below with parents to start receiving bookings.</div>';
+      }
+    }
+    renderBookingsTab(s);
+    renderCalendarTab(s);
+  }
+
+  // ============================================================
+  // Calendar tab — week view, real bookings
+  // ============================================================
+  let calendarWeekAnchor = null; // ISO date of Monday of current displayed week
+
+  function startOfWeek(d) {
+    const out = new Date(d);
+    const day = out.getDay(); // 0=Sun..6=Sat
+    const diff = (day === 0 ? -6 : 1 - day); // shift to Monday
+    out.setDate(out.getDate() + diff);
+    out.setHours(0, 0, 0, 0);
+    return out;
+  }
+  // Format a Date as YYYY-MM-DD in LOCAL time (avoids the toISOString UTC drift).
+  function isoLocal(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  function shiftCalendarWeek(weeks) {
+    if (!calendarWeekAnchor) return;
+    const d = new Date(calendarWeekAnchor + 'T00:00:00');
+    d.setDate(d.getDate() + 7 * weeks);
+    calendarWeekAnchor = isoLocal(d);
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (s) renderCalendarTab(s);
+  }
+  function renderCalendarTab(s) {
+    const container = document.getElementById('calendar-grid-container');
+    const label = document.getElementById('calendar-week-label');
+    if (!s.startDate) { container.innerHTML = ''; label.textContent = ''; return; }
+
+    // Always re-anchor to the Monday of the week containing the current anchor (or schedule start).
+    const seedDate = calendarWeekAnchor
+      ? new Date(calendarWeekAnchor + 'T00:00:00')
+      : new Date(s.startDate + 'T00:00:00');
+    const weekStart = startOfWeek(seedDate);
+    calendarWeekAnchor = isoLocal(weekStart);
+
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const sStart = new Date(s.startDate + 'T00:00:00');
+    const sEnd = new Date(s.endDate + 'T00:00:00');
+
+    // Always show all 7 days of the week. Non-scheduled DOWs and dates outside the schedule's
+    // start/end range are rendered greyed out (inactive). Orphaned bookings (not in DOW / out of range)
+    // still surface in their cells.
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(weekStart); d.setDate(d.getDate() + i);
+      const iso = isoLocal(d);
+      const isScheduledDow = s.daysOfWeek.includes(d.getDay());
+      const inRange = isScheduledDow && d >= sStart && d <= sEnd;
+      days.push({ date: d, iso, inRange });
+    }
+
+    const fmt = d => MONTHS[d.getMonth()] + ' ' + d.getDate();
+    const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 6);
+    label.textContent = 'Week of ' + fmt(weekStart) + ' – ' + fmt(weekEnd) + ', ' + weekStart.getFullYear();
+
+    if (days.length === 0) {
+      const container2 = document.getElementById('calendar-grid-container');
+      container2.innerHTML = '<div style="text-align:center; color: var(--muted); padding: 32px 12px;">No scheduled days in this week. Use the arrows to navigate.</div>';
+      return;
+    }
+
+    const slots = generateSlots(s);
+    const bookings = getBookingsFor(s.id);
+    const staffCount = Math.max(1, s.staff.length);
+
+    const headRow = '<tr><th style="width: 72px;"></th>' + days.map(d => {
+      const isToday = d.date.getTime() === today.getTime();
+      const cls = (d.inRange ? '' : 'inactive') + (isToday ? ' today' : '');
+      return '<th class="' + cls.trim() + '">' + DOW_SHORT[d.date.getDay()] + '<div class="day">' + d.date.getDate() + '</div></th>';
+    }).join('') + '</tr>';
+
+    const bodyRows = slots.map(t => {
+      const isClosed = s.status !== 'open';
+      const cells = days.map(d => {
+        const cellBookings = bookings.filter(b => b.date === d.iso && b.time === t);
+        if (!d.inRange) {
+          if (cellBookings.length === 0) return '<td class="cell inactive"></td>';
+          const staffCount = Math.max(s.staff.length, cellBookings.length);
+          const total = staffCount > 1 ? '<span class="total">/ ' + staffCount + '</span>' : '';
+          const text = '<span class="count">' + cellBookings.length + '</span>' + total;
+          return '<td class="cell inactive bookable" onclick="showCellPopup(\'' + d.iso + '\',\'' + t + '\')" title="Booking exists outside the interview\'s active range"><div class="slot-pill orphaned">' + text + '</div></td>';
+        }
+        // Cell is on an active day BUT the time is outside this day's effective hours
+        // (e.g. day was overridden to a narrower range). Render dim "—" — no slot.
+        if (!isTimeInDayRange(s, d.date.getDay(), t)) {
+          if (cellBookings.length === 0) return '<td class="cell inactive"><span style="color:#dcdcdc;">—</span></td>';
+          // Booking exists outside the day's effective range — orphan it.
+          const sc = Math.max(s.staff.length, cellBookings.length);
+          const ttl = sc > 1 ? '<span class="total">/ ' + sc + '</span>' : '';
+          const txt = '<span class="count">' + cellBookings.length + '</span>' + ttl;
+          return '<td class="cell inactive bookable" onclick="showCellPopup(\'' + d.iso + '\',\'' + t + '\')" title="Booking exists outside this day\'s hours"><div class="slot-pill orphaned">' + txt + '</div></td>';
+        }
+        const bookedStaff = new Set(cellBookings.map(b => b.assignedStaff));
+        const free = availableStaffAt(s.staff, d.iso, t, s.id).filter(n => !bookedStaff.has(n));
+        const effectiveCapacity = free.length + cellBookings.length;
+        if (cellBookings.length === 0 && effectiveCapacity === 0) {
+          return '<td class="cell"><div class="slot-pill busy" title="All staff busy on Google Calendar">busy</div></td>';
+        }
+        if (cellBookings.length === 0) {
+          // Closed schedules: render the empty cell but strip the bookable affordance.
+          if (isClosed) return '<td class="cell empty closed-empty"><div class="slot-pill empty">·</div></td>';
+          return '<td class="cell bookable empty"><div class="slot-pill empty">·</div></td>';
+        }
+        const isFull = free.length === 0;
+        const cls = isFull ? 'booked' : 'partial';
+        const total = effectiveCapacity > 1 ? '<span class="total">/ ' + effectiveCapacity + '</span>' : '';
+        const text = '<span class="count">' + cellBookings.length + '</span>' + total;
+        return '<td class="cell bookable" onclick="showCellPopup(\'' + d.iso + '\',\'' + t + '\')"><div class="slot-pill ' + cls + '">' + text + '</div></td>';
+      }).join('');
+      const timeLabel = fmtTimeShort(t);
+      return '<tr><td class="t">' + timeLabel + '</td>' + cells + '</tr>';
+    }).join('');
+
+    container.innerHTML = '<table class="gtable"><thead>' + headRow + '</thead><tbody>' + bodyRows + '</tbody></table>';
+  }
+
+  function fmtTimeShort(t24) {
+    const [h, m] = t24.split(':').map(Number);
+    const h12 = ((h + 11) % 12) + 1;
+    return h12 + ':' + String(m).padStart(2, '0');
+  }
+
+  function showCellPopup(iso, time) {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) return;
+    const cellBookings = state.bookings.filter(b => b.scheduleId === s.id && b.date === iso && b.time === time);
+    const dt = new Date(iso + 'T00:00:00');
+    const fullDay = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dt.getDay()];
+    document.getElementById('slot-modal-title').textContent = fullDay + ' ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()] + ' · ' + fmtTime12(time);
+    const bookedStaff = new Set(cellBookings.map(b => b.assignedStaff));
+    const free = availableStaffAt(s.staff, iso, time, s.id).filter(n => !bookedStaff.has(n));
+    const effectiveCapacity = Math.max(1, free.length + cellBookings.length);
+    document.getElementById('slot-modal-sub').textContent =
+      cellBookings.length + ' of ' + effectiveCapacity + ' staff booked · ' + s.name;
+    const body = cellBookings.map(b =>
+      '<div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f3f3f3;">' +
+        '<span class="av-sm">' + initials(b.assignedStaff || 'Staff') + '</span>' +
+        '<div style="flex: 1;">' +
+          '<div style="font-weight: 500;">' + escapeHtml(b.familyName) + ' family' + (b.studentName ? ' — ' + escapeHtml(b.studentName) : '') + '</div>' +
+          '<div style="color: var(--muted); font-size: 11.5px;">with ' + escapeHtml(b.assignedStaff || '—') + '</div>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+    document.getElementById('slot-modal-body').innerHTML = body || '<div style="color: var(--muted); padding: 12px 0;">No bookings.</div>';
+    showModal('modal-slot');
+  }
+
+  function openAppointment(bookingId) {
+    const b = state.bookings.find(x => x.id === bookingId);
+    if (!b) { showToast('Appointment not found', 'error'); return; }
+    highlightAppointmentId = bookingId;
+    goTo('appointments');
+  }
+  let highlightAppointmentId = null;
+  function renderAppointmentsList() {
+    const tbody = document.getElementById('appointments-body');
+    const empty = document.getElementById('appointments-empty');
+    const count = document.getElementById('appointments-count');
+    const bookings = state.bookings;
+    const pager = document.getElementById('appointments-pager');
+    count.textContent = bookings.length + (bookings.length === 1 ? ' Appointment' : ' Appointments');
+    if (bookings.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      if (pager) pager.style.display = 'flex';
+      return;
+    }
+    empty.style.display = 'none';
+    if (pager) pager.style.display = 'none';
+    // Sort: most recent booked first
+    const sorted = [...bookings].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    tbody.innerHTML = sorted.map(b => {
+      const sched = state.schedules.find(s => s.id === b.scheduleId);
+      const apptType = sched ? (sched.appointmentType || 'Interview') : 'Interview';
+      const dt = new Date(b.date + 'T00:00:00');
+      const dateStr = String(dt.getMonth() + 1).padStart(2, '0') + '/' + String(dt.getDate()).padStart(2, '0') + '/' + dt.getFullYear();
+      const time24 = b.time;
+      const familyContact = (b.familyName || '') + (b.studentName ? ', ' + b.studentName.split(' ')[0] : '');
+      const contactName = b.familyName ? (b.familyName + ', ' + (b.studentName?.split(' ')[0] || 'Parent')) : 'Parent';
+      const studentDisplay = b.familyName + (b.studentName ? ', ' + b.studentName : '');
+      const isHighlighted = highlightAppointmentId === b.id;
+      const trStyle = isHighlighted ? ' style="background: var(--brand-50);"' : '';
+      return '<tr' + trStyle + '>' +
+        '<td style="padding-right: 0;"><input type="checkbox" /></td>' +
+        '<td><div class="name">' + dateStr + ' · ' + time24 + '</div></td>' +
+        '<td>' + escapeHtml(apptType) + '</td>' +
+        '<td>' + escapeHtml(b.assignedStaff || '—') + '</td>' +
+        '<td><a style="color: var(--brand);">' + escapeHtml(contactName) + '</a></td>' +
+        '<td><a style="color: var(--brand);">' + escapeHtml(studentDisplay) + '</a></td>' +
+        '<td>1</td>' +
+        '<td>1</td>' +
+        '<td>0</td>' +
+        '<td style="white-space: nowrap;"><span class="material-icons act-icon edit" title="Edit">edit</span> <span class="material-icons act-icon" style="color: var(--muted); margin-left: 6px;" title="Duplicate">content_copy</span> <span class="material-icons act-icon" style="color: var(--brand-danger); margin-left: 6px;" title="Delete">delete</span></td>' +
+      '</tr>';
+    }).join('');
+    if (highlightAppointmentId) {
+      // Clear highlight after rendering so it only flashes once
+      setTimeout(() => { highlightAppointmentId = null; }, 3000);
+    }
+  }
+
+  // Has the invitation been "redeemed" — i.e. has the invited student booked on this schedule?
+  // Loose name match: parent's typed studentName/familyName overlaps with the invited student's name parts.
+  function isInviteRedeemed(invite) {
+    const student = MOCK_STUDENTS.find(s => s.id === invite.studentId);
+    if (!student) return false;
+    const parts = student.name.split(',').map(p => p.trim().toLowerCase());
+    const lastName = parts[0] || '';
+    const firstName = parts[1] || '';
+    return state.bookings.some(b => {
+      if (b.scheduleId !== invite.scheduleId) return false;
+      const sn = (b.studentName || '').toLowerCase();
+      const fn = (b.familyName || '').toLowerCase();
+      return (firstName && sn.includes(firstName)) || (lastName && fn.includes(lastName));
+    });
+  }
+  function renderInvitedTab(s) {
+    const invites = state.invites.filter(i => i.scheduleId === s.id);
+    const tbody = document.getElementById('invited-tab-body');
+    const empty = document.getElementById('invited-tab-empty');
+    const count = document.getElementById('invited-count');
+    document.getElementById('tab-badge-invited').textContent = invites.length;
+    count.textContent = invites.length + (invites.length === 1 ? ' Invitation' : ' Invitations');
+    if (invites.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    const sorted = [...invites].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+    tbody.innerHTML = sorted.map(inv => {
+      const student = MOCK_STUDENTS.find(x => x.id === inv.studentId);
+      const name = student ? student.name : '(unknown student)';
+      const year = student ? student.year : '—';
+      const contact = student ? (student.contactName + '<div class="sub">' + escapeHtml(student.phone || '') + '</div>') : '—';
+      const sentDate = inv.sentAt.slice(0, 10);
+      const redeemed = isInviteRedeemed(inv);
+      const statusPill = redeemed
+        ? '<span class="pill open">Booked</span>'
+        : '<span class="pill draft" style="background: #fff4e5; color: #b26a00;">Pending</span>';
+      const actions = redeemed
+        ? '<span style="color: var(--muted); font-size: 12px;">—</span>'
+        : '<a class="btn btn-link" style="font-size: 12.5px;" onclick="copyParentLink(\'' + inv.id + '\')">Copy link</a> <a class="btn btn-link" style="font-size: 12.5px;" onclick="resendInvitation(\'' + inv.id + '\')">Resend</a> <a class="btn btn-link" style="color: var(--brand-danger); font-size: 12.5px;" onclick="cancelInvitation(\'' + inv.id + '\')">Cancel</a>';
+      return '<tr>' +
+        '<td><div class="name">' + escapeHtml(name) + '</div></td>' +
+        '<td>' + escapeHtml(year) + '</td>' +
+        '<td>' + contact + '</td>' +
+        '<td>' + sentDate + '</td>' +
+        '<td>' + statusPill + '</td>' +
+        '<td style="text-align: right; padding-right: 16px; white-space: nowrap;">' + actions + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+  function resendInvitation(inviteId) {
+    const inv = state.invites.find(i => i.id === inviteId);
+    if (!inv) return;
+    inv.sentAt = new Date().toISOString();
+    saveState();
+    renderScheduleDetail();
+    showToast('Invitation resent', 'info');
+  }
+  function cancelInvitation(inviteId) {
+    if (!confirm('Cancel this invitation?')) return;
+    state.invites = state.invites.filter(i => i.id !== inviteId);
+    saveState();
+    renderScheduleDetail();
+    showToast('Invitation cancelled', 'info');
+  }
+
+  function renderBookingsTab(s) {
+    const bookings = getBookingsFor(s.id);
+    const invites = state.invites.filter(i => i.scheduleId === s.id);
+    // Pending = invites that haven't been redeemed yet.
+    const pending = invites.filter(inv => !isInviteRedeemed(inv));
+    const tbody = document.getElementById('bookings-tab-body');
+    const empty = document.getElementById('bookings-tab-empty');
+    const count = document.getElementById('bookings-count');
+    const total = bookings.length + pending.length;
+    document.getElementById('tab-badge-bookings').textContent = total;
+    count.textContent = bookings.length + (bookings.length === 1 ? ' Booking' : ' Bookings') +
+      (pending.length > 0 ? ' · ' + pending.length + ' Pending' : '');
+    const pager = document.getElementById('bookings-tab-pager');
+    if (total === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      if (pager) pager.style.display = 'flex';
+      return;
+    }
+    empty.style.display = 'none';
+    if (pager) pager.style.display = 'none';
+
+    // Booked rows first (by date asc), then pending rows (by sentAt asc).
+    const bookedRows = [...bookings].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(b => {
+      const dt = new Date(b.date + 'T00:00:00');
+      const dayLabel = DOW_SHORT[dt.getDay()] + ' ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()];
+      const assigned = b.assignedStaff || s.staff[0] || '—';
+      return '<tr onclick="openAppointment(\'' + b.id + '\')">' +
+        '<td><div class="name">' + dayLabel + '</div><div class="sub">' + fmtTime12(b.time) + '</div></td>' +
+        '<td>' + escapeHtml(b.familyName) + '</td>' +
+        '<td>' + escapeHtml(b.studentName) + (b.yearLevel ? '<div class="sub">' + escapeHtml(b.yearLevel) + '</div>' : '') + '</td>' +
+        '<td><span class="avs"><span class="av">' + initials(assigned) + '</span></span> &nbsp;' + escapeHtml(assigned) + '</td>' +
+        '<td><span class="pill open"><span class="material-icons" style="font-size: 12px; vertical-align: -1px; margin-right: 2px;">check_circle</span>Booked</span></td>' +
+        '<td style="text-align: right; padding-right: 16px; white-space: nowrap;"><span class="row-actions"><button type="button" class="row-action" onclick="event.stopPropagation(); openAppointment(\'' + b.id + '\')" title="View appointment"><span class="material-icons">open_in_new</span></button></span></td>' +
+        '</tr>';
+    });
+
+    const pendingRows = [...pending].sort((a, b) => a.sentAt.localeCompare(b.sentAt)).map(inv => {
+      const student = MOCK_STUDENTS.find(x => x.id === inv.studentId);
+      const name = student ? student.name : '(unknown student)';
+      const parts = name.split(',').map(p => p.trim());
+      const familyDisplay = student ? student.contactName : (parts[0] || '—');
+      const studentDisplay = student ? student.name : name;
+      const yearDisplay = student ? student.year : '';
+      const sentDate = inv.sentAt.slice(0, 10);
+      return '<tr style="background: #fafafa;">' +
+        '<td><div class="sub" style="color: var(--muted); font-style: italic;">Awaiting booking</div><div class="sub">Invited ' + sentDate + '</div></td>' +
+        '<td>' + escapeHtml(familyDisplay) + '</td>' +
+        '<td>' + escapeHtml(studentDisplay) + (yearDisplay ? '<div class="sub">' + escapeHtml(yearDisplay) + '</div>' : '') + '</td>' +
+        '<td><span style="color: var(--muted);">—</span></td>' +
+        '<td><span class="pill" style="background: #fff4e5; color: #b26a00;"><span class="material-icons" style="font-size: 12px; vertical-align: -1px; margin-right: 2px;">schedule</span>Pending</span></td>' +
+        '<td style="text-align: right; padding-right: 16px; white-space: nowrap;">' +
+          '<span class="row-actions">' +
+            '<button type="button" class="row-action" onclick="copyParentLink(\'' + inv.id + '\')" title="Copy parent booking link"><span class="material-icons">link</span></button>' +
+            '<button type="button" class="row-action" onclick="resendInvitation(\'' + inv.id + '\')" title="Resend invitation email"><span class="material-icons">refresh</span></button>' +
+            '<button type="button" class="row-action danger" onclick="cancelInvitation(\'' + inv.id + '\')" title="Cancel invitation"><span class="material-icons">close</span></button>' +
+          '</span>' +
+        '</td>' +
+      '</tr>';
+    });
+
+    tbody.innerHTML = bookedRows.join('') + pendingRows.join('');
+  }
+
+  // ============================================================
+  // Create form
+  // ============================================================
+  function resetCreateForm() {
+    document.getElementById('create-name').value = '';
+    document.getElementById('create-type').value = 'Interview';
+    document.getElementById('create-start-date').value = '';
+    document.getElementById('create-end-date').value = '';
+    document.getElementById('create-slot').value = '30';
+    document.getElementById('create-day-start').value = '09:00';
+    document.getElementById('create-day-end').value = '15:00';
+    document.querySelectorAll('#create-days .chip').forEach(c => {
+      const dow = parseInt(c.getAttribute('data-dow'), 10);
+      const weekday = dow >= 1 && dow <= 5;
+      c.classList.toggle('on', weekday);
+      c.classList.toggle('off', !weekday);
+    });
+    createOverridesDraft = {};
+    renderCreateOverrides();
+    renderCreateStaffList();
+    document.getElementById('create-note').textContent = '→ Pick a date range, days and slot duration to preview slot generation.';
+  }
+  // ============================================================
+  // Per-day overrides — Create form
+  // ============================================================
+  let createOverridesDraft = {};
+  function getCreateActiveDows() {
+    return Array.from(document.querySelectorAll('#create-days .chip.on'))
+      .map(c => parseInt(c.getAttribute('data-dow'), 10));
+  }
+  function getCreateDailyHours() {
+    return {
+      start: document.getElementById('create-day-start').value || '09:00',
+      end:   document.getElementById('create-day-end').value   || '15:00',
+    };
+  }
+  function renderCreateOverrides() {
+    const container = document.getElementById('create-day-overrides');
+    if (!container) return;
+    const activeDows = DOW_ORDER.filter(d => getCreateActiveDows().includes(d));
+    if (activeDows.length === 0) {
+      container.innerHTML = '<span style="color: var(--muted); font-size: 12px;">Select at least one day to customise per-day hours.</span>';
+      return;
+    }
+    container.innerHTML = activeDows.map(dow => renderCreateOverrideRow(dow)).join('');
+  }
+  function renderCreateOverrideRow(dow) {
+    const has = !!createOverridesDraft[dow];
+    const daily = getCreateDailyHours();
+    const start = has ? createOverridesDraft[dow].start : daily.start;
+    const end   = has ? createOverridesDraft[dow].end   : daily.end;
+    const summary = has
+      ? '<span class="day-summary is-override">' + fmtTimeRange(start, end) + ' (overridden)</span>'
+      : '<span class="day-summary">Default · ' + fmtTimeRange(daily.start, daily.end) + '</span>';
+    const action = has
+      ? '<span class="link-action muted" onclick="clearCreateDayOverride(' + dow + ')">Use default</span>'
+      : '<span class="link-action" onclick="customiseCreateDay(' + dow + ')">Customise</span>';
+    const inputs = has
+      ? '<input type="time" value="' + start + '" oninput="updateCreateDayOverride(' + dow + ', this.value, null)" />'
+      + '<span style="color:var(--muted);">–</span>'
+      + '<input type="time" value="' + end + '" oninput="updateCreateDayOverride(' + dow + ', null, this.value)" />'
+      : '';
+    return '<div class="day-override" data-dow="' + dow + '">'
+      + '<span class="day-name">' + DOW_NAME[dow] + '</span>'
+      + (has ? inputs : summary)
+      + action
+      + '</div>';
+  }
+  function customiseCreateDay(dow) {
+    const daily = getCreateDailyHours();
+    createOverridesDraft[dow] = { start: daily.start, end: daily.end };
+    renderCreateOverrides();
+  }
+  function clearCreateDayOverride(dow) {
+    delete createOverridesDraft[dow];
+    renderCreateOverrides();
+  }
+  function updateCreateDayOverride(dow, start, end) {
+    if (!createOverridesDraft[dow]) return;
+    if (start !== null) createOverridesDraft[dow].start = start;
+    if (end !== null) createOverridesDraft[dow].end = end;
+  }
+  function onCreateDaysChanged() {
+    // Drop overrides for days no longer active.
+    const active = getCreateActiveDows();
+    Object.keys(createOverridesDraft).forEach(k => {
+      if (!active.includes(parseInt(k, 10))) delete createOverridesDraft[k];
+    });
+    renderCreateOverrides();
+  }
+  function onCreateDailyHoursChanged() {
+    // Re-render so non-overridden rows show the new default in their summary.
+    renderCreateOverrides();
+  }
+  function renderCreateStaffList() {
+    const container = document.getElementById('create-staff-list');
+    if (!container) return;
+    container.innerHTML = STAFF_DIRECTORY.map((s, i) => {
+      const initialsHtml = '<span class="av-sm">' + initials(s.name) + '</span>';
+      const tag = s.calendar === 'google'
+        ? '<span class="tag ok">Google</span>'
+        : '<span class="tag warn">Not connected</span>';
+      const checked = i < 3 ? 'on' : '';
+      return '<div class="staff-row" onclick="this.querySelector(\'.ck\').classList.toggle(\'on\')">' +
+        '<span class="ck ' + checked + '"></span>' +
+        initialsHtml +
+        '<span class="staff-name" style="flex:1;">' + escapeHtml(s.name) + '</span>' +
+        '<span style="color: var(--muted); font-size: 11px;">' + escapeHtml(s.role) + '</span>' +
+        tag +
+      '</div>';
+    }).join('');
+  }
+  function saveScheduleFromForm(asDraft) {
+    const name = document.getElementById('create-name').value.trim();
+    const type = document.getElementById('create-type').value;
+    const startDate = document.getElementById('create-start-date').value;
+    const endDate = document.getElementById('create-end-date').value;
+    const slotDurationMin = parseInt(document.getElementById('create-slot').value, 10);
+    const dailyStart = document.getElementById('create-day-start').value || '09:00';
+    const dailyEnd = document.getElementById('create-day-end').value || '15:00';
+    const daysOfWeek = Array.from(document.querySelectorAll('#create-days .chip.on')).map(c => parseInt(c.getAttribute('data-dow'), 10));
+    const staff = Array.from(document.querySelectorAll('#screen-create .staff-row')).filter(r => r.querySelector('.ck.on')).map(r => r.querySelector('.staff-name').textContent.trim());
+
+    if (!name) { alert('Please enter an interview name'); return; }
+    if (!startDate || !endDate) { alert('Please pick start and end dates'); return; }
+    if (new Date(endDate) < new Date(startDate)) { alert('End date must be on or after start date'); return; }
+    if (daysOfWeek.length === 0) { alert('Please select at least one day of the week'); return; }
+    if (staff.length === 0) { alert('Please select at least one staff member'); return; }
+    if (countValidDates(startDate, endDate, daysOfWeek) === 0) {
+      alert('Your date range and days-of-the-week don\'t overlap — no valid dates. Either change the date range or add the matching day(s).');
+      return;
+    }
+
+    // Commit overrides; drop any for days that aren't active.
+    const cleanOverrides = {};
+    Object.keys(createOverridesDraft).forEach(k => {
+      const dow = parseInt(k, 10);
+      if (daysOfWeek.includes(dow)) cleanOverrides[dow] = { ...createOverridesDraft[dow] };
+    });
+    state.schedules.push({
+      id: uid(), name, appointmentType: type, startDate, endDate,
+      daysOfWeek, dailyStart, dailyEnd, slotDurationMin,
+      dayOverrides: cleanOverrides,
+      staff, status: asDraft ? 'draft' : 'open', createdAt: new Date().toISOString()
+    });
+    saveState();
+    showToast(asDraft ? 'Saved as draft' : 'Interview created · open for booking', 'success');
+    goTo('list');
+  }
+
+  // ============================================================
+  // Settings: manage staff pool
+  // ============================================================
+  let staffPoolDraft = [];
+
+  function openManageStaff() {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) return;
+    staffPoolDraft = [...s.staff];
+    renderStaffPoolList();
+    document.getElementById('staff-add-input').value = '';
+    showModal('modal-staff');
+    setTimeout(() => document.getElementById('staff-add-input').focus(), 50);
+  }
+  function renderStaffPoolList() {
+    const container = document.getElementById('staff-list');
+    if (staffPoolDraft.length === 0) {
+      container.innerHTML = '<div style="color: var(--muted); font-size: 12.5px; padding: 8px 0;">No staff in the pool yet. Add at least one.</div>';
+      return;
+    }
+    container.innerHTML = staffPoolDraft.map((name, idx) =>
+      '<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f3f3f3;">' +
+        '<span class="av-sm">' + initials(name) + '</span>' +
+        '<span style="flex: 1;">' + escapeHtml(name) + '</span>' +
+        '<span class="material-icons act-icon" style="cursor: pointer; color: var(--brand-danger); font-size: 18px;" onclick="removeStaffMember(' + idx + ')" title="Remove">close</span>' +
+      '</div>'
+    ).join('');
+  }
+  function addStaffMember() {
+    const input = document.getElementById('staff-add-input');
+    const name = input.value.trim();
+    if (!name) return;
+    if (staffPoolDraft.some(n => n.toLowerCase() === name.toLowerCase())) {
+      alert(name + ' is already in the pool.');
+      return;
+    }
+    staffPoolDraft.push(name);
+    input.value = '';
+    renderStaffPoolList();
+    input.focus();
+  }
+  function removeStaffMember(idx) {
+    staffPoolDraft.splice(idx, 1);
+    renderStaffPoolList();
+  }
+  function saveStaffPool() {
+    if (staffPoolDraft.length === 0) { alert('Please add at least one staff member.'); return; }
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) return;
+    s.staff = [...staffPoolDraft];
+    saveState();
+    hideModal('modal-staff');
+    renderScheduleDetail();
+    showToast('Staff pool updated', 'success');
+  }
+
+  // ============================================================
+  // Settings danger zone
+  // ============================================================
+  function isSettingsDirty() {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) return false;
+    const name = document.getElementById('settings-name-input').value.trim();
+    const startDate = document.getElementById('settings-start-date').value;
+    const endDate = document.getElementById('settings-end-date').value;
+    const dailyStart = document.getElementById('settings-day-start').value;
+    const dailyEnd = document.getElementById('settings-day-end').value;
+    const daysOfWeek = Array.from(document.querySelectorAll('#settings-days-chips .chip.on'))
+      .map(c => parseInt(c.getAttribute('data-dow'), 10))
+      .sort((a, b) => a - b);
+    const sortedSDow = [...s.daysOfWeek].sort((a, b) => a - b);
+    const draftOverrides = readOverridesFromUI();
+    return name !== s.name
+      || startDate !== s.startDate
+      || endDate !== s.endDate
+      || dailyStart !== s.dailyStart
+      || dailyEnd !== s.dailyEnd
+      || JSON.stringify(daysOfWeek) !== JSON.stringify(sortedSDow)
+      || JSON.stringify(draftOverrides) !== JSON.stringify(s.dayOverrides || {});
+  }
+  function updateSettingsDirtyState() {
+    const dirty = isSettingsDirty();
+    const saveBtn = document.getElementById('settings-save-btn');
+    const cancelBtn = document.getElementById('settings-cancel-btn');
+    if (saveBtn) saveBtn.disabled = !dirty;
+    if (cancelBtn) cancelBtn.disabled = !dirty;
+  }
+  // ============================================================
+  // Per-day hour overrides (Settings tab)
+  // ============================================================
+  // Mutable draft state: { [dow]: {start, end} } — committed on Save.
+  let overridesDraft = {};
+  function readOverridesFromUI() {
+    // Convert the live DOM inputs into a normalized {dow: {start, end}} map.
+    // Only includes rows where an override is active.
+    return JSON.parse(JSON.stringify(overridesDraft));
+  }
+  // Display order: Mon..Sun for week-view consistency
+  const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+  const DOW_NAME = { 0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat' };
+  function renderDayOverrides(s) {
+    const container = document.getElementById('settings-day-overrides');
+    if (!container) return;
+    overridesDraft = JSON.parse(JSON.stringify(s.dayOverrides || {}));
+    const activeDows = DOW_ORDER.filter(d => s.daysOfWeek.includes(d));
+    if (activeDows.length === 0) {
+      container.innerHTML = '<span style="color: var(--muted); font-size: 12.5px;">Select at least one day above to customise per-day hours.</span>';
+      return;
+    }
+    container.innerHTML = activeDows.map(dow => renderOverrideRow(s, dow)).join('');
+  }
+  function renderOverrideRow(s, dow) {
+    const has = !!overridesDraft[dow];
+    const dailyStart = document.getElementById('settings-day-start')?.value || s.dailyStart;
+    const dailyEnd = document.getElementById('settings-day-end')?.value || s.dailyEnd;
+    const start = has ? overridesDraft[dow].start : dailyStart;
+    const end   = has ? overridesDraft[dow].end   : dailyEnd;
+    const summary = has
+      ? '<span class="day-summary is-override">' + fmtTimeRange(start, end) + ' (overridden)</span>'
+      : '<span class="day-summary">Default · ' + fmtTimeRange(dailyStart, dailyEnd) + '</span>';
+    const action = has
+      ? '<span class="link-action muted" onclick="clearDayOverride(' + dow + ')">Use default</span>'
+      : '<span class="link-action" onclick="customiseDay(' + dow + ')">Customise</span>';
+    const inputs = has
+      ? '<input type="time" value="' + start + '" oninput="updateDayOverride(' + dow + ', this.value, null)" />'
+      + '<span style="color:var(--muted);">–</span>'
+      + '<input type="time" value="' + end + '" oninput="updateDayOverride(' + dow + ', null, this.value)" />'
+      : '';
+    return '<div class="day-override" data-dow="' + dow + '">'
+      + '<span class="day-name">' + DOW_NAME[dow] + '</span>'
+      + (has ? inputs : summary)
+      + action
+      + '</div>';
+  }
+  function customiseDay(dow) {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) return;
+    const dailyStart = document.getElementById('settings-day-start')?.value || s.dailyStart;
+    const dailyEnd = document.getElementById('settings-day-end')?.value || s.dailyEnd;
+    overridesDraft[dow] = { start: dailyStart, end: dailyEnd };
+    rerenderOverrides(s);
+    updateSettingsDirtyState();
+  }
+  function clearDayOverride(dow) {
+    delete overridesDraft[dow];
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    rerenderOverrides(s);
+    updateSettingsDirtyState();
+  }
+  function updateDayOverride(dow, start, end) {
+    if (!overridesDraft[dow]) return;
+    if (start !== null) overridesDraft[dow].start = start;
+    if (end !== null) overridesDraft[dow].end = end;
+    updateSettingsDirtyState();
+  }
+  function rerenderOverrides(s) {
+    const container = document.getElementById('settings-day-overrides');
+    if (!container || !s) return;
+    const activeDows = DOW_ORDER.filter(d => s.daysOfWeek.includes(d));
+    if (activeDows.length === 0) {
+      container.innerHTML = '<span style="color: var(--muted); font-size: 12.5px;">Select at least one day above to customise per-day hours.</span>';
+      return;
+    }
+    container.innerHTML = activeDows.map(dow => renderOverrideRow(s, dow)).join('');
+  }
+  // When a day chip is toggled in Settings: rebuild override rows from current chip state.
+  function onSettingsDaysChanged() {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) return updateSettingsDirtyState();
+    const draftDays = Array.from(document.querySelectorAll('#settings-days-chips .chip.on'))
+      .map(c => parseInt(c.getAttribute('data-dow'), 10));
+    // Drop overrides for days no longer active.
+    Object.keys(overridesDraft).forEach(k => {
+      if (!draftDays.includes(parseInt(k, 10))) delete overridesDraft[k];
+    });
+    // Build a synthetic schedule snapshot for rendering using draft days.
+    rerenderOverrides({ ...s, daysOfWeek: draftDays });
+    updateSettingsDirtyState();
+  }
+  // When the global daily hours change: refresh non-overridden rows so they show the new default.
+  function onDailyHoursChanged() {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (s) rerenderOverrides(s);
+    updateSettingsDirtyState();
+  }
+
+  function saveScheduleSettings() {
+    const s = state.schedules.find(x => x.id === currentScheduleId);
+    if (!s) return;
+    const name = document.getElementById('settings-name-input').value.trim();
+    const startDate = document.getElementById('settings-start-date').value;
+    const endDate = document.getElementById('settings-end-date').value;
+    const dailyStart = document.getElementById('settings-day-start').value;
+    const dailyEnd = document.getElementById('settings-day-end').value;
+    const daysOfWeek = Array.from(document.querySelectorAll('#settings-days-chips .chip.on'))
+      .map(c => parseInt(c.getAttribute('data-dow'), 10))
+      .sort((a, b) => a - b);
+    if (!name) { showToast('Interview name is required', 'error'); return; }
+    if (!startDate || !endDate || startDate > endDate) { showToast('Invalid date range', 'error'); return; }
+    if (!dailyStart || !dailyEnd || dailyStart >= dailyEnd) { showToast('Invalid daily hours', 'error'); return; }
+    if (daysOfWeek.length === 0) { showToast('Select at least one day of the week', 'error'); return; }
+    if (countValidDates(startDate, endDate, daysOfWeek) === 0) {
+      showToast('Date range and days-of-the-week don\'t overlap — no valid dates', 'error');
+      return;
+    }
+
+    // Warn if shrinking would orphan existing bookings
+    const bookings = getBookingsFor(s.id);
+    const orphaned = bookings.filter(b => {
+      const d = new Date(b.date + 'T00:00:00');
+      const inRange = b.date >= startDate && b.date <= endDate;
+      const inDow = daysOfWeek.includes(d.getDay());
+      const inHours = b.time >= dailyStart && b.time < dailyEnd;
+      return !(inRange && inDow && inHours);
+    });
+    if (orphaned.length > 0) {
+      const ok = confirm(orphaned.length + ' existing booking' + (orphaned.length === 1 ? '' : 's') + ' will fall outside the new interview. They will stay in the bookings list but show as orphaned on the calendar. Save anyway?');
+      if (!ok) return;
+    }
+
+    s.name = name;
+    s.startDate = startDate;
+    s.endDate = endDate;
+    s.dailyStart = dailyStart;
+    s.dailyEnd = dailyEnd;
+    s.daysOfWeek = daysOfWeek;
+    // Commit overrides; drop any for days that are no longer active.
+    const cleanOverrides = {};
+    Object.keys(overridesDraft).forEach(k => {
+      const dow = parseInt(k, 10);
+      if (daysOfWeek.includes(dow)) cleanOverrides[dow] = { ...overridesDraft[dow] };
+    });
+    s.dayOverrides = cleanOverrides;
+    saveState();
+    renderScheduleDetail();
+    showToast('Settings saved', 'success');
+  }
+
+  function closeCurrentSchedule() { closeScheduleById(currentScheduleId); }
+  function reopenCurrentSchedule() { reopenScheduleById(currentScheduleId); }
+  function closeScheduleById(id) {
+    const s = state.schedules.find(x => x.id === id);
+    if (!s) return;
+    if (!confirm('Close "' + s.name + '"? New bookings will be blocked but existing ones are kept.')) return;
+    s.status = 'closed';
+    saveState();
+    if (currentScheduleId === id && document.getElementById('screen-detail').classList.contains('active')) renderScheduleDetail();
+    else renderScheduleList();
+    showToast('Interview closed', 'info');
+  }
+  function reopenScheduleById(id) {
+    const s = state.schedules.find(x => x.id === id);
+    if (!s) return;
+    if (!confirm('Reopen "' + s.name + '"? Parents with invitations can book again.')) return;
+    s.status = 'open';
+    saveState();
+    if (currentScheduleId === id && document.getElementById('screen-detail').classList.contains('active')) renderScheduleDetail();
+    else renderScheduleList();
+    showToast('Interview reopened', 'success');
+  }
+  function deleteCurrentSchedule() { deleteScheduleById(currentScheduleId); }
+  function deleteScheduleById(id) {
+    const s = state.schedules.find(x => x.id === id);
+    if (!s) return;
+    const bookings = getBookingsFor(s.id);
+    const msg = bookings.length > 0
+      ? 'Delete "' + s.name + '" AND its ' + bookings.length + ' booking' + (bookings.length === 1 ? '' : 's') + '? This cannot be undone.'
+      : 'Delete "' + s.name + '"?';
+    if (!confirm(msg)) return;
+    state.schedules = state.schedules.filter(x => x.id !== s.id);
+    state.bookings = state.bookings.filter(b => b.scheduleId !== s.id);
+    saveState();
+    if (currentScheduleId === id) {
+      currentScheduleId = null;
+      goTo('list');
+    } else {
+      renderScheduleList();
+    }
+    showToast('Interview deleted', 'info');
+  }
+
+  // ============================================================
+  // Booking link copy
+  // ============================================================
+  function copyBookingLink(elementId) {
+    const el = document.getElementById(elementId);
+    const url = el.getAttribute('data-url') || el.textContent;
+    navigator.clipboard?.writeText(url).then(
+      () => showToast('Booking link copied · ' + url, 'success'),
+      () => prompt('Copy this booking link:', url)
+    );
+  }
+
+  // ============================================================
+  // Parent booking flow (#/book/<scheduleId>)
+  // ============================================================
+  let parentSelection = { scheduleId: null, date: null, time: null };
+
+  function maybeRouteParent() {
+    const inviteMatch = location.hash.match(/^#\/invite\/(.+)$/);
+    if (inviteMatch) {
+      const inviteId = inviteMatch[1];
+      const invite = state.invites.find(i => i.id === inviteId);
+      if (!invite) { showParentNotFound('This invitation link is not valid or has been cancelled.'); return true; }
+      const s = state.schedules.find(x => x.id === invite.scheduleId);
+      if (!s) { showParentNotFound('The interview for this invitation no longer exists.'); return true; }
+      if (s.status !== 'open') { showParentNotFound('This interview is not currently open for booking.'); return true; }
+      if (isInviteRedeemed(invite)) { showParentNotFound('This invitation has already been used to book an interview.'); return true; }
+      parentSelection = { scheduleId: s.id, inviteId: invite.id, date: null, time: null };
+      showInviteOtp(invite, s);
+      return true;
+    }
+    const m = location.hash.match(/^#\/book\/(.+)$/);
+    if (!m) return false;
+    const sid = m[1];
+    const s = state.schedules.find(x => x.id === sid);
+    parentSelection = { scheduleId: sid, inviteId: null, date: null, time: null };
+    if (!s) { showParentNotFound('This booking link is not valid or has been deleted.'); return true; }
+    if (s.status !== 'open') { showParentNotFound('This interview is not currently open for booking.'); return true; }
+    if (isScheduleFull(s)) { showParentNotFound('This interview is fully booked. Please contact the school for other options.'); return true; }
+    showParentBooking(s);
+    return true;
+  }
+  // Mock email address derived from the student's contact name
+  function mockEmailFor(student) {
+    if (!student) return 'parent@example.com';
+    return (student.contactName || 'parent').toLowerCase().replace(/[^a-z]/g, '') + '@example.com';
+  }
+  function showInviteOtp(invite, s) {
+    parentWeekAnchor = null;
+    document.getElementById('app-shell').style.display = 'none';
+    const screen = document.getElementById('screen-parent');
+    screen.classList.add('active');
+    const student = MOCK_STUDENTS.find(x => x.id === invite.studentId);
+    const email = mockEmailFor(student);
+    screen.innerHTML =
+      '<div class="parent-card">' +
+        '<div class="parent-head">' +
+          '<div class="school">Test School Inkubasia TSI</div>' +
+          '<h1>' + escapeHtml(s.name) + '</h1>' +
+        '</div>' +
+        '<div class="parent-body">' +
+          // Step 1: Credentials (email read-only for invited flow)
+          '<div class="parent-step" id="otp-step-credentials">' +
+            '<p class="otp-instruction">Confirm the email we have on file. We\'ll send you a 6-digit code to verify it\'s you.</p>' +
+            '<div class="mat-field"><label>Email</label><input type="email" id="otp-email" autocomplete="email" value="' + escapeHtml(email) + '" readonly /></div>' +
+            '<div class="otp-actions"><button class="btn btn-success" id="otp-next-btn" onclick="sendInviteOtp(\'' + invite.id + '\')"><span>Next</span></button></div>' +
+          '</div>' +
+          // Step 2: Code (hidden initially)
+          '<div class="parent-step" id="otp-step-code" style="display: none;">' +
+            '<p class="otp-instruction">A code has been sent to your email address</p>' +
+            '<p class="otp-sub-instruction">Enter the code to continue</p>' +
+            '<div class="mat-field code"><label>Verification Code</label><input type="text" id="otp-input" name="one-time-code" autocomplete="one-time-code" maxlength="6" inputmode="numeric" onkeydown="if(event.key===\'Enter\') verifyInviteOtp(\'' + invite.id + '\')" /></div>' +
+            '<div style="font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 4px;">Demo: any 6 digits will work.</div>' +
+            '<div class="otp-actions"><button class="btn btn-success" id="otp-verify-btn" onclick="verifyInviteOtp(\'' + invite.id + '\')"><span>Verify</span></button></div>' +
+            '<div class="otp-secondary-actions">' +
+              '<a onclick="resendInviteOtp(\'' + invite.id + '\')">Resend code</a>' +
+              '<a onclick="otpBackToCredentials()">Change email</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+  function sendInviteOtp(inviteId) {
+    const btn = document.getElementById('otp-next-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span>Sending…</span>'; }
+    setTimeout(() => {
+      document.getElementById('otp-step-credentials').style.display = 'none';
+      document.getElementById('otp-step-code').style.display = 'block';
+      const el = document.getElementById('otp-input');
+      if (el) el.focus();
+    }, 400);
+  }
+  function resendInviteOtp(inviteId) {
+    showToast('Code resent to your email', 'info');
+    const el = document.getElementById('otp-input');
+    if (el) { el.value = ''; el.focus(); }
+  }
+  function otpBackToCredentials() {
+    document.getElementById('otp-step-code').style.display = 'none';
+    document.getElementById('otp-step-credentials').style.display = 'block';
+    const btn = document.getElementById('otp-next-btn');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<span>Next</span>'; }
+  }
+  function verifyInviteOtp(inviteId) {
+    const el = document.getElementById('otp-input');
+    const code = (el?.value || '').trim();
+    if (!/^\d{6}$/.test(code)) { alert('Please enter a valid 6-digit code'); return; }
+    const btn = document.getElementById('otp-verify-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span>Verifying…</span>'; }
+    setTimeout(() => {
+      const invite = state.invites.find(i => i.id === inviteId);
+      if (!invite) return;
+      const s = state.schedules.find(x => x.id === invite.scheduleId);
+      showInvitedBooking(invite, s);
+    }, 400);
+  }
+  function showInvitedBooking(invite, s) {
+    parentWeekAnchor = null;
+    const student = MOCK_STUDENTS.find(x => x.id === invite.studentId);
+    const screen = document.getElementById('screen-parent');
+    screen.innerHTML =
+      '<div class="parent-card">' +
+        '<div class="parent-head">' +
+          '<div class="school">Test School Inkubasia TSI</div>' +
+          '<h1>' + escapeHtml(s.name) + '</h1>' +
+          '<div class="meta">For ' + escapeHtml(student ? student.name : 'student') + (student ? ' · ' + escapeHtml(student.year) : '') + '</div>' +
+        '</div>' +
+        '<div class="parent-body">' +
+          '<div class="parent-step" id="parent-step-week"><h3><span class="step-num">1</span>Pick a time</h3><div id="parent-week-grid"></div></div>' +
+          '<div class="parent-step" id="parent-step-confirm" style="display:none;">' +
+            '<h3><span class="step-num">2</span>Confirm</h3>' +
+            '<div id="parent-confirm-summary" style="font-size: 14px; padding: 12px 14px; background: var(--brand-50); border-radius: 4px; margin-top: 6px;"></div>' +
+            '<div style="text-align: right; margin-top: 16px;"><button class="btn btn-primary" onclick="submitInvitedBooking()"><span class="material-icons">check</span> Confirm booking</button></div>' +
+          '</div>' +
+          '<div class="parent-step" id="parent-step-done" style="display:none;"></div>' +
+        '</div>' +
+      '</div>';
+    renderParentWeek();
+  }
+  function renderInviteConfirmSummary() {
+    const summary = document.getElementById('parent-confirm-summary');
+    if (!summary || !parentSelection.inviteId) return;
+    const inv = state.invites.find(i => i.id === parentSelection.inviteId);
+    const student = inv ? MOCK_STUDENTS.find(x => x.id === inv.studentId) : null;
+    const dt = new Date(parentSelection.date + 'T00:00:00');
+    const dayLabel = DOW_SHORT[dt.getDay()] + ', ' + MONTHS[dt.getMonth()] + ' ' + dt.getDate();
+    summary.innerHTML = '<strong>' + dayLabel + ' at ' + fmtTime12(parentSelection.time) + '</strong>' +
+      '<div style="color: var(--muted); font-size: 12.5px; margin-top: 4px;">For ' + escapeHtml(student?.name || 'student') + '</div>';
+  }
+  function submitInvitedBooking() {
+    state = loadState();
+    const s = state.schedules.find(x => x.id === parentSelection.scheduleId);
+    if (!s) { showParentNotFound('Interview no longer available.'); return; }
+    const slotBookings = state.bookings.filter(b => b.scheduleId === s.id && b.date === parentSelection.date && b.time === parentSelection.time);
+    const alreadyAssigned = new Set(slotBookings.map(b => b.assignedStaff));
+    const candidates = s.staff.filter(n => !alreadyAssigned.has(n) && !isStaffBusy(n, parentSelection.date, parentSelection.time, s.id));
+    if (candidates.length === 0) { alert('Sorry, that slot is no longer available. Please pick another.'); renderParentWeek(); return; }
+    const sIndex = state.bookings.filter(b => b.scheduleId === s.id).length;
+    const assigned = candidates[sIndex % candidates.length];
+    const inv = state.invites.find(i => i.id === parentSelection.inviteId);
+    const student = inv ? MOCK_STUDENTS.find(x => x.id === inv.studentId) : null;
+    const parts = (student?.name || ',').split(',').map(p => p.trim());
+    const familyName = parts[0] || '';
+    const studentFirst = parts[1] || student?.name || '';
+    const booking = {
+      id: uid(), scheduleId: s.id, date: parentSelection.date, time: parentSelection.time,
+      familyName, studentName: studentFirst, yearLevel: student?.year || '',
+      contactEmail: (student?.contactName || 'parent').toLowerCase().replace(/[^a-z]/g, '') + '@example.com',
+      contactPhone: student?.phone || '',
+      assignedStaff: assigned, status: 'confirmed', bookedAt: new Date().toISOString(),
+      inviteId: parentSelection.inviteId,
+    };
+    state.bookings.push(booking);
+    saveState();
+    showInvitedConfirmation(s, booking, student);
+  }
+  function showInvitedConfirmation(s, b, student) {
+    document.getElementById('parent-step-week').style.display = 'none';
+    document.getElementById('parent-step-confirm').style.display = 'none';
+    const dt = new Date(b.date + 'T00:00:00');
+    const dayLabel = DOW_SHORT[dt.getDay()] + ', ' + MONTHS[dt.getMonth()] + ' ' + dt.getDate();
+    document.getElementById('parent-step-done').style.display = 'block';
+    document.getElementById('parent-step-done').innerHTML =
+      '<div class="parent-confirm">' +
+        '<h3><span class="material-icons" style="vertical-align: middle;">check_circle</span> Booking confirmed</h3>' +
+        '<p style="margin: 6px 0;"><strong>' + dayLabel + ' at ' + fmtTime12(b.time) + '</strong></p>' +
+        '<p style="margin: 0; color: var(--muted); font-size: 12px;">For ' + escapeHtml(student ? student.name : 'student') + '. A confirmation has been sent to your email on file.</p>' +
+      '</div>';
+  }
+  function copyParentLink(inviteId) {
+    const url = location.href.split('#')[0] + '#/invite/' + inviteId;
+    navigator.clipboard.writeText(url).then(
+      () => showToast('Parent link copied — paste it in a new tab to test', 'success'),
+      () => { prompt('Copy this link:', url); }
+    );
+  }
+  function showParentNotFound(msg) {
+    document.getElementById('app-shell').style.display = 'none';
+    const screen = document.getElementById('screen-parent');
+    screen.classList.add('active');
+    screen.innerHTML =
+      '<div class="parent-card" style="padding: 48px 30px; text-align: center;">' +
+        '<span class="material-icons" style="font-size: 48px; color: var(--muted);">link_off</span>' +
+        '<h1 style="margin: 12px 0 8px;">Booking link unavailable</h1>' +
+        '<p style="color: var(--muted); margin: 0;">' + escapeHtml(msg) + '</p>' +
+      '</div>';
+  }
+  function showParentBooking(s) {
+    parentWeekAnchor = null;
+    document.getElementById('app-shell').style.display = 'none';
+    const screen = document.getElementById('screen-parent');
+    screen.classList.add('active');
+    screen.innerHTML =
+      '<div class="parent-card">' +
+        '<div class="parent-head">' +
+          '<div class="school">Test School Inkubasia TSI</div>' +
+          '<h1>' + escapeHtml(s.name) + '</h1>' +
+          '<div class="meta">' + escapeHtml(s.appointmentType) + ' · ' + s.slotDurationMin + ' min · ' + fmtDays(s.daysOfWeek) + ' · ' + fmtTimeRange(s.dailyStart, s.dailyEnd) + '</div>' +
+        '</div>' +
+        '<div class="parent-body">' +
+          '<div class="parent-step" id="parent-step-week"><h3><span class="step-num">1</span>Pick a time</h3><div id="parent-week-grid"></div></div>' +
+          '<div class="parent-step" id="parent-step-form" style="display:none;">' +
+            '<h3><span class="step-num">2</span>Your details</h3>' +
+            '<div class="grid2"><div class="field"><label>Family name</label><input id="p-family" /></div><div class="field"><label>Student name</label><input id="p-student" /></div></div>' +
+            '<div class="grid2"><div class="field"><label>Year level</label><input id="p-year" placeholder="e.g. Year 8" /></div><div class="field"><label>Email</label><input id="p-email" type="email" /></div></div>' +
+            '<div class="field"><label>Phone (optional)</label><input id="p-phone" type="tel" /></div>' +
+            '<div style="text-align: right; margin-top: 16px;"><button class="btn btn-primary" onclick="submitParentBooking()"><span class="material-icons">check</span> Confirm booking</button></div>' +
+          '</div>' +
+          '<div class="parent-step" id="parent-step-done" style="display:none;"></div>' +
+        '</div>' +
+      '</div>';
+    renderParentWeek();
+  }
+
+  // ============================================================
+  // Parent week-grid time picker (Calendly/Google Appointments style)
+  // ============================================================
+  let parentWeekAnchor = null; // ISO date of Monday of visible week
+
+  function renderParentWeek() {
+    const s = state.schedules.find(x => x.id === parentSelection.scheduleId);
+    if (!s) return;
+    const container = document.getElementById('parent-week-grid');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const sStart = new Date(s.startDate + 'T00:00:00');
+    const sEnd = new Date(s.endDate + 'T00:00:00');
+
+    if (!parentWeekAnchor) {
+      const initial = today < sStart ? sStart : today;
+      parentWeekAnchor = isoLocal(startOfWeek(initial));
+    }
+
+    const weekStart = new Date(parentWeekAnchor + 'T00:00:00');
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(weekStart); d.setDate(d.getDate() + i);
+      days.push(d);
+    }
+
+    const slots = generateSlots(s);
+    const tzName = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').replace(/_/g, ' ');
+    const offsetMin = -new Date().getTimezoneOffset();
+    const sign = offsetMin >= 0 ? '+' : '-';
+    const hh = String(Math.floor(Math.abs(offsetMin) / 60)).padStart(2, '0');
+    const mm = String(Math.abs(offsetMin) % 60).padStart(2, '0');
+    const tzLabel = '(GMT' + sign + hh + ':' + mm + ') ' + tzName;
+
+    const prevWeekEnd = new Date(weekStart); prevWeekEnd.setDate(prevWeekEnd.getDate() - 1);
+    const nextWeekStart = new Date(weekStart); nextWeekStart.setDate(nextWeekStart.getDate() + 7);
+    const prevDisabled = prevWeekEnd < sStart;
+    const nextDisabled = nextWeekStart > sEnd;
+
+    // Compose month/year label — handles weeks that span two months ("May – Jun 2026")
+    const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 6);
+    const FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const monthLabel = (weekStart.getMonth() === weekEnd.getMonth())
+      ? FULL_MONTHS[weekStart.getMonth()] + ' ' + weekStart.getFullYear()
+      : (weekStart.getFullYear() === weekEnd.getFullYear()
+          ? FULL_MONTHS[weekStart.getMonth()] + ' – ' + FULL_MONTHS[weekEnd.getMonth()] + ' ' + weekStart.getFullYear()
+          : FULL_MONTHS[weekStart.getMonth()] + ' ' + weekStart.getFullYear() + ' – ' + FULL_MONTHS[weekEnd.getMonth()] + ' ' + weekEnd.getFullYear());
+
+    let html = '<div class="week-picker">';
+    html += '<div class="week-picker-header"><div class="week-month-label">' + monthLabel + '</div><div class="week-picker-tz">' + tzLabel + '</div></div>';
+    html += '<div class="week-picker-grid">';
+
+    // Header row: prev arrow, 7 day headers, next arrow
+    html += '<button class="week-nav-btn" onclick="shiftParentWeek(-1)"' + (prevDisabled ? ' disabled' : '') + '><span class="material-icons">chevron_left</span></button>';
+    days.forEach(d => {
+      const isToday = d.getTime() === today.getTime();
+      html += '<div class="week-day-head' + (isToday ? ' today' : '') + '"><div class="dow">' + DOW_SHORT[d.getDay()] + '</div><div class="day">' + d.getDate() + '</div></div>';
+    });
+    html += '<button class="week-nav-btn" onclick="shiftParentWeek(1)"' + (nextDisabled ? ' disabled' : '') + '><span class="material-icons">chevron_right</span></button>';
+
+    // Body row: empty cell, 7 day columns of slot buttons, empty cell
+    html += '<div></div>';
+    days.forEach(d => {
+      const iso = isoLocal(d);
+      const inRange = d >= sStart && d <= sEnd;
+      const isScheduledDow = s.daysOfWeek.includes(d.getDay());
+      const past = d < today;
+      const colHtml = ['<div class="week-day-col">'];
+      if (!inRange || !isScheduledDow || past) {
+        slots.forEach(() => colHtml.push('<div class="week-slot-empty">—</div>'));
+      } else {
+        slots.forEach(t => {
+          // If this time is outside the day's effective hours (per-day override), render placeholder.
+          if (!isTimeInDayRange(s, d.getDay(), t)) {
+            colHtml.push('<div class="week-slot-empty">—</div>');
+            return;
+          }
+          const bookedCount = state.bookings.filter(b => b.scheduleId === s.id && b.date === iso && b.time === t).length;
+          const busyCount = s.staff.filter(n => isStaffBusy(n, iso, t, s.id)).length;
+          const remaining = s.staff.length - bookedCount - busyCount;
+          const disabled = remaining <= 0;
+          const isSelected = parentSelection.date === iso && parentSelection.time === t;
+          const cls = 'week-slot-btn' + (isSelected ? ' selected' : '');
+          if (disabled) {
+            colHtml.push('<button class="' + cls + '" disabled>' + fmtTime12(t) + '</button>');
+          } else {
+            colHtml.push('<button class="' + cls + '" onclick="selectParentSlotAt(\'' + iso + '\',\'' + t + '\')">' + fmtTime12(t) + '</button>');
+          }
+        });
+      }
+      colHtml.push('</div>');
+      html += colHtml.join('');
+    });
+    html += '<div></div>';
+
+    html += '</div></div>';
+    container.innerHTML = html;
+  }
+
+  function shiftParentWeek(delta) {
+    const d = new Date(parentWeekAnchor + 'T00:00:00');
+    d.setDate(d.getDate() + 7 * delta);
+    parentWeekAnchor = isoLocal(d);
+    renderParentWeek();
+  }
+
+  function selectParentSlotAt(iso, time) {
+    parentSelection.date = iso;
+    parentSelection.time = time;
+    renderParentWeek();
+    const confirmStep = document.getElementById('parent-step-confirm');
+    const formStep = document.getElementById('parent-step-form');
+    if (confirmStep) {
+      confirmStep.style.display = 'block';
+      renderInviteConfirmSummary();
+      confirmStep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else if (formStep) {
+      formStep.style.display = 'block';
+      formStep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  // Legacy month-grid (no longer used in markup, kept for safety)
+  let parentMonthAnchor = null;
+  function renderParentDates() {
+    const s = state.schedules.find(x => x.id === parentSelection.scheduleId);
+    if (!s) return;
+    const grid = document.getElementById('parent-date-grid');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const sStart = new Date(s.startDate + 'T00:00:00');
+    const sEnd = new Date(s.endDate + 'T00:00:00');
+
+    if (!parentMonthAnchor) {
+      const initial = today < sStart ? sStart : today;
+      parentMonthAnchor = initial.getFullYear() + '-' + String(initial.getMonth() + 1).padStart(2, '0');
+    }
+    const [y, m] = parentMonthAnchor.split('-').map(Number);
+    const monthStart = new Date(y, m - 1, 1);
+    const monthEnd = new Date(y, m, 0);
+    const staffCount = Math.max(1, s.staff.length);
+
+    // Pad to a Monday-aligned grid
+    const gridStart = startOfWeek(monthStart);
+    const gridEnd = new Date(monthEnd);
+    while (gridEnd.getDay() !== 0) gridEnd.setDate(gridEnd.getDate() + 1); // extend to Sunday
+
+    const cells = [];
+    for (let d = new Date(gridStart); d <= gridEnd; d.setDate(d.getDate() + 1)) {
+      const iso = isoLocal(d);
+      const inMonth = d.getMonth() === m - 1;
+      const inRange = d >= sStart && d <= sEnd;
+      const isScheduledDow = s.daysOfWeek.includes(d.getDay());
+      const past = d < today;
+      const dayBookings = state.bookings.filter(b => b.scheduleId === s.id && b.date === iso).length;
+      const dayCapacity = generateSlotsForDay(s, d.getDay()).length * staffCount;
+      const fullyBooked = dayCapacity > 0 && dayBookings >= dayCapacity;
+      const bookable = inMonth && inRange && isScheduledDow && !past && !fullyBooked;
+      cells.push({ date: new Date(d), iso, inMonth, bookable, isToday: d.getTime() === today.getTime() });
+    }
+
+    const monthName = ['January','February','March','April','May','June','July','August','September','October','November','December'][m - 1];
+    const prevMonthDate = new Date(y, m - 2, 1);
+    const nextMonthDate = new Date(y, m, 1);
+    const prevDisabled = prevMonthDate < new Date(sStart.getFullYear(), sStart.getMonth(), 1);
+    const nextDisabled = nextMonthDate > new Date(sEnd.getFullYear(), sEnd.getMonth(), 1);
+
+    let html = '<div class="parent-month-nav">' +
+      '<button onclick="shiftParentMonth(-1)"' + (prevDisabled ? ' disabled' : '') + '><span class="material-icons">chevron_left</span></button>' +
+      '<div class="month-title">' + monthName + ' ' + y + '</div>' +
+      '<button onclick="shiftParentMonth(1)"' + (nextDisabled ? ' disabled' : '') + '><span class="material-icons">chevron_right</span></button>' +
+    '</div>';
+    html += '<div class="month-dow-row">' + ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => '<div class="dow">' + d + '</div>').join('') + '</div>';
+    html += '<div class="month-grid">' + cells.map(c => {
+      const classes = ['month-cell'];
+      if (!c.inMonth) classes.push('out-of-month');
+      else if (!c.bookable) classes.push('unavailable');
+      else classes.push('bookable');
+      if (c.isToday) classes.push('today');
+      if (c.iso === parentSelection.date) classes.push('selected');
+      const click = c.bookable ? ' onclick="selectParentDate(\'' + c.iso + '\', this)"' : '';
+      return '<div class="' + classes.join(' ') + '"' + click + '>' + c.date.getDate() + '</div>';
+    }).join('') + '</div>';
+
+    grid.innerHTML = html;
+  }
+
+  function shiftParentMonth(delta) {
+    const [y, m] = parentMonthAnchor.split('-').map(Number);
+    const newDate = new Date(y, m - 1 + delta, 1);
+    parentMonthAnchor = newDate.getFullYear() + '-' + String(newDate.getMonth() + 1).padStart(2, '0');
+    renderParentDates();
+  }
+  function selectParentDate(iso, el) {
+    parentSelection.date = iso;
+    parentSelection.time = null;
+    document.querySelectorAll('#parent-date-grid .month-cell').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('parent-step-time').style.display = 'block';
+    document.getElementById('parent-step-form').style.display = 'none';
+    renderParentSlots();
+    document.getElementById('parent-step-time').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function renderParentSlots() {
+    const s = state.schedules.find(x => x.id === parentSelection.scheduleId);
+    const grid = document.getElementById('parent-slot-grid');
+    const dow = new Date(parentSelection.date + 'T00:00:00').getDay();
+    const slots = generateSlotsForDay(s, dow);
+    const dayBookings = state.bookings.filter(b => b.scheduleId === s.id && b.date === parentSelection.date);
+    grid.innerHTML = slots.map(t => {
+      const bookedCount = dayBookings.filter(b => b.time === t).length;
+      const busyCount = s.staff.filter(n => isStaffBusy(n, parentSelection.date, t, s.id)).length;
+      const remaining = s.staff.length - bookedCount - busyCount;
+      const disabled = remaining <= 0;
+      return '<button class="slot-btn"' + (disabled ? ' disabled' : ' onclick="selectParentSlot(\'' + t + '\', this)"') + '>' + fmtTime12(t) + '</button>';
+    }).join('');
+  }
+  function selectParentSlot(time, btn) {
+    parentSelection.time = time;
+    document.querySelectorAll('#parent-slot-grid .slot-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('parent-step-form').style.display = 'block';
+    document.getElementById('parent-step-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function submitParentBooking() {
+    const family = document.getElementById('p-family').value.trim();
+    const student = document.getElementById('p-student').value.trim();
+    const year = document.getElementById('p-year').value.trim();
+    const email = document.getElementById('p-email').value.trim();
+    const phone = document.getElementById('p-phone').value.trim();
+    if (!family || !student || !email) { alert('Please fill in family name, student name, and email.'); return; }
+    if (!parentSelection.date || !parentSelection.time) { alert('Please pick a date and time.'); return; }
+    // Re-load state in case of cross-tab changes
+    state = loadState();
+    const s = state.schedules.find(x => x.id === parentSelection.scheduleId);
+    if (!s) { showParentNotFound('This booking link is no longer valid.'); return; }
+    const slotBookings = state.bookings.filter(b => b.scheduleId === s.id && b.date === parentSelection.date && b.time === parentSelection.time);
+    const alreadyAssigned = new Set(slotBookings.map(b => b.assignedStaff));
+    const candidates = s.staff.filter(n => !alreadyAssigned.has(n) && !isStaffBusy(n, parentSelection.date, parentSelection.time, s.id));
+    if (candidates.length === 0) {
+      alert('Sorry, that slot is no longer available. Please pick another.');
+      renderParentSlots();
+      return;
+    }
+    const sIndex = state.bookings.filter(b => b.scheduleId === s.id).length;
+    const assigned = candidates[sIndex % candidates.length];
+    const booking = {
+      id: uid(), scheduleId: s.id, date: parentSelection.date, time: parentSelection.time,
+      familyName: family, studentName: student, yearLevel: year, contactEmail: email, contactPhone: phone,
+      assignedStaff: assigned, status: 'confirmed', bookedAt: new Date().toISOString()
+    };
+    state.bookings.push(booking);
+    saveState();
+    showParentConfirmation(s, booking);
+  }
+  function showParentConfirmation(s, b) {
+    document.getElementById('parent-step-week').style.display = 'none';
+    document.getElementById('parent-step-form').style.display = 'none';
+    const dt = new Date(b.date + 'T00:00:00');
+    const dayLabel = DOW_SHORT[dt.getDay()] + ', ' + MONTHS[dt.getMonth()] + ' ' + dt.getDate();
+    document.getElementById('parent-step-done').style.display = 'block';
+    document.getElementById('parent-step-done').innerHTML =
+      '<div class="parent-confirm">' +
+        '<h3><span class="material-icons" style="vertical-align: middle;">check_circle</span> Booking confirmed</h3>' +
+        '<p style="margin: 6px 0;"><strong>' + dayLabel + ' at ' + fmtTime12(b.time) + '</strong></p>' +
+        '<p style="margin: 0; color: var(--muted); font-size: 12px;">A confirmation has been sent to ' + escapeHtml(b.contactEmail) + '.</p>' +
+      '</div>';
+  }
+
+  // ============================================================
+  // Hash routing + init
+  // ============================================================
+  window.addEventListener('hashchange', () => {
+    if (!maybeRouteParent()) {
+      document.getElementById('screen-parent').classList.remove('active');
+      document.getElementById('screen-parent').innerHTML = '';
+      document.getElementById('app-shell').style.display = '';
+      if (!document.querySelector('.screen.active')) goTo('list');
+    }
+  });
+
+  // Cross-tab sync: when another tab updates localStorage, refresh this view.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STATE_KEY) return;
+    state = loadState();
+    if (location.hash && document.getElementById('screen-parent').classList.contains('active')) return;
+    if (document.getElementById('screen-mycal').classList.contains('active')) renderMyCalendar();
+    else if (currentScheduleId && document.getElementById('screen-detail').classList.contains('active')) renderScheduleDetail();
+    else renderScheduleList();
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!maybeRouteParent()) {
+      renderScheduleList();
+    }
+  });
+</script>
+
+</body>
+</html>
